@@ -19,6 +19,7 @@ public class Comment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
+    String vote;
     String text;
     String imageUrl;
     LocalDateTime createdAt;
