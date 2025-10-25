@@ -28,9 +28,7 @@ public class News {
     @Builder.Default
     Status status = Status.UNDECIDED;
 
-    @ManyToOne
-    @JoinColumn(name = "reporter_id")
-    User reporter;
+    String reporter;
 
     @CreatedDate
     LocalDateTime createdAt;
