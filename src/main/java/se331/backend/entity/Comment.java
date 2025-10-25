@@ -1,5 +1,6 @@
 package se331.backend.entity;
 
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,13 +20,12 @@ public class Comment {
     Long id;
 
     String vote;
-    String text;
+    String comment;
     String imageUrl;
     LocalDateTime createdAt;
 
     @ManyToOne
-    News news;  // คอมเมนต์นี้อยู่ในข่าวไหน
+    News news;
 
-    @ManyToOne
-    User user;  // ใครเป็นคนคอมเมนต์
+    String user;
 }
