@@ -18,6 +18,7 @@ import se331.backend.repository.TokenRepository; // ADDED
 import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import se331.backend.service.JwtService;
 
 
 @Component

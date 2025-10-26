@@ -12,7 +12,7 @@ import se331.backend.entity.CommentDTO;
 import se331.backend.entity.News;
 import se331.backend.service.CommentService;
 import se331.backend.service.NewsService;
-import se331.backend.util.LapMapper;
+import se331.backend.util.LabMapper;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,7 +23,6 @@ public class CommentController {
     final CommentService commentService;
     final NewsService newsService;
 
-    // -------- GET comments by newsId with pagination --------
     @GetMapping("/comments/news/{newsId}")
     public ResponseEntity<?> getCommentsByNewsId(@PathVariable long newsId,
                                                  @RequestParam(value = "page",defaultValue = "1")Integer page,
