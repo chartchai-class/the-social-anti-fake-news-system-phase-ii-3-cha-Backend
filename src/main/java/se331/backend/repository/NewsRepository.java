@@ -10,6 +10,12 @@ import java.util.List;
 
 public interface NewsRepository extends JpaRepository<News,Long> {
     List<News> findAll();
-    Page<News> findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporterIgnoreCaseContaining(String topic, String shortDetail, String reporter, Pageable pageRequest);
+    Page<News> findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporter_FirstnameIgnoreCaseContainingOrReporter_LastnameIgnoreCaseContaining(
+            String topic,
+            String shortDetail,
+            String reporterFirstname,
+            String reporterLastname,
+            Pageable pageRequest
+    );
 }
 
