@@ -16,6 +16,7 @@ import java.util.List;
 public class CommentServiceImpl implements CommentService {
     final CommentDao commentDao;
     final NewsDao newsDao;
+    final NewsService newsService;
 
     @Override
     public List<Comment> getAllComments() {
@@ -44,11 +45,26 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     public Comment save(Comment comment) {
-        return commentDao.save(comment);
+        News news = comment.getNews();
+        if (news == null) throw new RuntimeException("News not set for comment");
+
+        Comment saved = commentDao.save(comment);
+        newsService.recalcVotesAndStatus(news.getId());
+
+        return saved;
     }
 
     @Override
     public void delete(Long id) {
-        commentDao.deleteById(id);
+        Comment comment = commentDao.findById(id)
+                .orElseThrow(() -> new RuntimeException("Comment not found"));
+
+        News news = comment.getNews();
+        commentDao.deleteById(comment.getId());
+
+        if (news != null) {
+            newsService.recalcVotesAndStatus(news.getId());
+        }
     }
+
 }
