@@ -12,12 +12,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import se331.backend.security.config.JwtService;
 import se331.backend.security.token.Token; // ADDED
-import se331.backend.security.token.TokenRepository; // ADDED
+import se331.backend.repository.TokenRepository; // ADDED
 import se331.backend.security.token.TokenType; // ADDED
 import se331.backend.security.user.Role;
 import se331.backend.security.user.User;
-import se331.backend.security.user.UserRepository;
-import se331.backend.util.LabMapper;
+import se331.backend.repository.UserRepository;
 
 import java.io.IOException;
 import java.util.List;

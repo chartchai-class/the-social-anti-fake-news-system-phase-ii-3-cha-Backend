@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import se331.backend.dao.NewsDao;
 import se331.backend.entity.News;
+import se331.backend.security.user.User;
 
 
 @Service
@@ -42,7 +43,7 @@ public class NewsServiceImpl implements NewsService {
     public News save(News news) {
         return newsDao.save(news);
     }
-	
+
     @Override
     public Page<News> searchNews(String topic, Pageable pageable) {
         return newsDao.searchNews(topic, pageable);
