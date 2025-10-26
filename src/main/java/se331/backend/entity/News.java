@@ -5,6 +5,8 @@ import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Builder
@@ -19,10 +21,10 @@ public class News {
     String topic;
 
     @Column(columnDefinition = "TEXT")
-    String short_detail;
+    String shortDetail;
 
     @Column(columnDefinition = "TEXT")
-    String full_detail;
+    String fullDetail;
     String imageNews;
     @Enumerated(EnumType.STRING)
     @Builder.Default
@@ -30,12 +32,18 @@ public class News {
 
     String reporter;
 
-    @CreatedDate
+
     LocalDateTime createdAt;
 
+    @OneToMany(mappedBy = "news", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    List<Comment> comments = new ArrayList<>();
+
+    @Builder.Default
     Boolean isDeleted = false;
 
-    //เก็บจำนวนโหวด
     @Builder.Default
     long votesFake = 0;
     @Builder.Default
@@ -43,6 +51,13 @@ public class News {
 
     public enum Status {
         FAKE, NOT_FAKE, UNDECIDED
+    }
+    
+    @PrePersist
+    public void prePersist() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
     }
 
 }
