@@ -37,7 +37,7 @@ public class NewsServiceImpl implements NewsService {
         news.setIsDeleted(false); 
         return newsDao.save(news);
     }
-    
+
     @Override
     @Transactional
     public News save(News news) {
