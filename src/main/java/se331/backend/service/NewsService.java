@@ -10,4 +10,6 @@ public interface NewsService {
     News getNews(Long id);
     Page<News> searchNews(String name, Pageable pageable);
     News save(News news);
+    
+    News createNews(News news, User reporter);
 }

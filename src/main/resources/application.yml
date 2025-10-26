@@ -1,16 +1,50 @@
 spring:
+  # Database connection profile name
   profiles:
-    active: db
+    active:
+      - db
+
   application:
-    name: 331-backend
+    name: social-anti-fake-news-backend # Changed name to match new project
+
+  # === DATABASE CONFIGURATION ===
   datasource:
-    url: jdbc:mysql://localhost:3306/antifakenews?createDatabaseIfNotExist=true&autoReconnect=true&characterEncoding=UTF-8&allowMultiQueries=true&allowPublicKeyRetrieval=true&useSSL=false&useUnicode=true
+    # Using the specific database URL from your old lab (check if port 3307 is correct)
+    url: jdbc:mysql://localhost:3308/fakenewsdb?createDatabaseIfNotExist=true&autoReconnect=true&characterEncoding=UTF-8&allowMultiQueries=true&allowPublicKeyRetrieval=true&useSSL=false&useUnicode=true&serverTimezone=UTC
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
-    password: 1234
+    password: password # Replace with your actual root password
+
+  # === JPA/Hibernate Configuration ===
   jpa:
+    show-sql: true
+    hibernate:
+      # 'create' will drop and recreate tables on every startup (good for development)
+      ddl-auto: create
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
-    hibernate:
-      ddl-auto: create-drop
+        # Enable JPA Auditing listeners (for @CreatedDate)
+        listeners:
+          envers:
+            autoRegister: false
+
+  # === FILE UPLOAD (Multipart) Configuration ===
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# === SERVER CONFIGURATION ===
+server:
+  port: 8081
+
+# === JWT / CUSTOM APPLICATION PROPERTIES ===
+application:
+  security:
+    jwt:
+      # USING NEW SECRET KEY
+      secret-key: 24c1e4c248bd15a9a464c892baab441db8cc8fd1a08539a9eff290314f664111f82f8303cef33080ce188c914dcca7444bb1460914c8ad9e4b24764a3bd2de6
+      expiration: 86400000        # 1 day in ms
+      refresh-token:
+        expiration: 604800000     # 7 days in ms

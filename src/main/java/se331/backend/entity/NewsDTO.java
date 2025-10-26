@@ -16,11 +16,8 @@ public class NewsDTO {
     Long id;
     String topic;
     String shortDetail;
-    String fullDetail;
     String imageNews;
     News.Status status;
-    String reporter;
+    UserDTO reporter; 
     LocalDateTime createdAt;
-    List<CommentDTO> comments;
-
 }

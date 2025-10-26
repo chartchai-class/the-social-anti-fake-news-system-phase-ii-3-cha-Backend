@@ -31,10 +31,18 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     @Transactional
+    public News createNews(News news, User reporter) {
+        news.setReporter(reporter);
+        news.setIsDeleted(false); 
+        return newsDao.save(news);
+    }
+    
+    @Override
+    @Transactional
     public News save(News news) {
         return newsDao.save(news);
     }
-
+	
     @Override
     public Page<News> searchNews(String topic, Pageable pageable) {
         return newsDao.searchNews(topic, pageable);

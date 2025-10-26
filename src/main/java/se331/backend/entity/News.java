@@ -3,6 +3,7 @@ package se331.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
+import se331.backend.security.user.User; 
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ public class News {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Exclude
     Long id;
+
     String topic;
 
     @Column(columnDefinition = "TEXT")
@@ -30,8 +32,9 @@ public class News {
     @Builder.Default
     Status status = Status.UNDECIDED;
 
-    String reporter;
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reporter_id")
+    User reporter; 
 
     LocalDateTime createdAt;
 
@@ -61,3 +64,4 @@ public class News {
     }
 
 }
+

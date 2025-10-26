@@ -12,3 +12,4 @@ public interface NewsRepository extends JpaRepository<News,Long> {
     List<News> findAll();
     Page<News> findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporterIgnoreCaseContaining(String topic, String shortDetail, String reporter, Pageable pageRequest);
 }
+
