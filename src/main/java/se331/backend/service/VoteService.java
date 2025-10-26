@@ -3,7 +3,7 @@ package se331.backend.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import se331.backend.entity.News;
-import se331.backend.entity.User;
+import se331.backend.security.user.User;
 import se331.backend.entity.Vote;
 import se331.backend.repository.NewsRepository;
 import se331.backend.repository.VoteRepository;
