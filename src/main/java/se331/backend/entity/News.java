@@ -28,14 +28,18 @@ public class News {
     @Builder.Default
     Status status = Status.UNDECIDED;
 
-    @ManyToOne
-    @JoinColumn(name = "reporter_id")
-    User reporter;
+    String reporter;
 
     @CreatedDate
     LocalDateTime createdAt;
 
     Boolean isDeleted = false;
+
+    //เก็บจำนวนโหวด
+    @Builder.Default
+    long votesFake = 0;
+    @Builder.Default
+    long votesNotFake = 0;
 
     public enum Status {
         FAKE, NOT_FAKE, UNDECIDED
