@@ -14,10 +14,11 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class CommentDTO {
     Long id;
-    String user;
-    String vote;
+    String name;
+    Comment.VoteType vote;
     String comment;
     String imageUrl;
     LocalDateTime createdAt;
+    Long newsId;
 }
 
