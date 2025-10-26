@@ -6,9 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * DTO for returning a JWT token and user info on successful login/register.
- */
 @Data
 @Builder
 @AllArgsConstructor
@@ -18,9 +15,8 @@ public class AuthenticationResponse {
     @JsonProperty("access_token")
     private String accessToken;
 
-    // Return the UserAuthDTO (which has roles) upon successful login
+    @JsonProperty("refresh_token")
+    private String refreshToken;
     private UserAuthDTO user;
-
-    // Used for messages (e.g., registration success, errors)
     private String message;
 }

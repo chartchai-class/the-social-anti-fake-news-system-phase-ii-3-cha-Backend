@@ -8,10 +8,7 @@ import se331.backend.security.user.Role;
 
 import java.util.List;
 
-/**
- * A DTO for returning user information upon successful authentication or registration.
- * This includes sensitive info like email and roles, which we don't want in a public DTO.
- */
+
 @Data
 @Builder
 @NoArgsConstructor

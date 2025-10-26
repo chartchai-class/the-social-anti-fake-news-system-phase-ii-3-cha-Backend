@@ -5,9 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * DTO for handling a login request.
- */
 @Data
 @Builder
 @AllArgsConstructor
