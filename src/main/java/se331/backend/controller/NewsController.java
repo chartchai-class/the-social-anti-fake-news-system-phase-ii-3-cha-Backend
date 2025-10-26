@@ -10,6 +10,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
+// Import the new DTOs
+import se331.backend.entity.NewsDTO;
+import se331.backend.entity.NewsDetailDTO;
 import se331.backend.entity.News;
 import se331.backend.security.user.User;
 import se331.backend.service.NewsService;
@@ -42,9 +46,10 @@ public class NewsController {
         HttpHeaders responseHeaders = new HttpHeaders();
         responseHeaders.set("x-total-count", String.valueOf(newsPage.getTotalElements()));
 
-        // TODO: We need to create a NewsDTO and map the page content
-        // For now, returning the entity, but we will fix this.
-        return new ResponseEntity<>(newsPage.getContent(), responseHeaders, HttpStatus.OK);
+        // Map the Page<News> to a Page<NewsDTO> using the mapper
+        Page<NewsDTO> newsDtoPage = newsPage.map(labMapper::toNewsDTO);
+
+        return new ResponseEntity<>(newsDtoPage.getContent(), responseHeaders, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
@@ -53,19 +58,24 @@ public class NewsController {
         if (news == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News item not found");
         }
-        // TODO: Map this to a NewsDTO
-        return ResponseEntity.ok(news);
+
+        // Map the News entity to a NewsDetailDTO
+        NewsDetailDTO newsDetailDto = labMapper.toNewsDetailDTO(news);
+        return ResponseEntity.ok(newsDetailDto);
     }
 
     @PostMapping
-    // @PreAuthorize("hasAnyRole('MEMBER', 'ADMIN')") // We can add this later
+    // We can add role-based security checks later using:
+    // @PreAuthorize("hasAnyRole('MEMBER', 'ADMIN')")
     public ResponseEntity<?> createNews(@RequestBody News news, Authentication authentication) {
-        // Get the authenticated user principal
+        // Get the authenticated user principal from the security context
         User reporter = (User) authentication.getPrincipal();
 
         News createdNews = newsService.createNews(news, reporter);
 
-        // TODO: Map this to a NewsDTO
-        return new ResponseEntity<>(createdNews, HttpStatus.CREATED);
+        // Map the created News entity to a NewsDetailDTO for the response
+        NewsDetailDTO createdNewsDto = labMapper.toNewsDetailDTO(createdNews);
+        return new ResponseEntity<>(createdNewsDto, HttpStatus.CREATED);
     }
 }
+
