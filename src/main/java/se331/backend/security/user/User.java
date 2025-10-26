@@ -2,11 +2,10 @@ package se331.backend.security.user;
 
 import jakarta.persistence.*;
 import lombok.*;
-// Import News entity later if you add the inverse relationship
-// import se331.backend.entity.News;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import se331.backend.security.token.Token; // Import Token entity
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,35 +17,41 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "_user") // Using "_user" to avoid potential SQL keyword conflicts
+@Table(name = "_user")
 public class User implements UserDetails {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Use GenerationType.IDENTITY for auto-increment IDs
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     private String firstname;
     private String lastname;
 
     @Column(unique = true, nullable = false)
-    private String email; // Using email as the unique identifier and username
+    private String email;
 
     @Column(nullable = false)
     private String password;
 
-    private String profileImageUrl; // Path or URL to the user's profile image
+    private String profileImageUrl;
 
     @Builder.Default
-    private Boolean enabled = true; // Users are enabled by default after registration
+    private Boolean enabled = true;
 
     @Enumerated(EnumType.STRING)
-    @ElementCollection(fetch = FetchType.EAGER) // Fetch roles eagerly as they are needed for security
-    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id")) // Optional: Customize table name
-    @Column(name = "role") // Optional: Customize column name
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "role")
     @Builder.Default
     private List<Role> roles = new ArrayList<>();
 
-    // Optional: If a user can report multiple news items
+    // ADDED: Link to the Token entity (one user can have many tokens)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude // Prevents stack overflow when logging
+    private List<Token> tokens = new ArrayList<>();
+
+    // Optional: Add relationship back to News if needed
     // @OneToMany(mappedBy = "reporter")
     // @Builder.Default
     // private List<News> reportedNews = new ArrayList<>();
@@ -56,9 +61,8 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Map the Role enum to Spring Security's GrantedAuthority
         return this.roles.stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name())) // Prefix roles with "ROLE_"
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
                 .collect(Collectors.toList());
     }
 
@@ -69,11 +73,9 @@ public class User implements UserDetails {
 
     @Override
     public String getUsername() {
-        // Use email as the username for Spring Security context
         return this.email;
     }
 
-    // Default implementations - can be customized later if needed
     @Override
     public boolean isAccountNonExpired() {
         return true;
@@ -94,4 +96,3 @@ public class User implements UserDetails {
         return this.enabled;
     }
 }
-
