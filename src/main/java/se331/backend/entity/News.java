@@ -19,10 +19,10 @@ public class News {
     String topic;
 
     @Column(columnDefinition = "TEXT")
-    String short_detail;
+    String shortDetail;
 
     @Column(columnDefinition = "TEXT")
-    String full_detail;
+    String fullDetail;
     String imageNews;
     @Enumerated(EnumType.STRING)
     @Builder.Default
@@ -30,9 +30,10 @@ public class News {
 
     String reporter;
 
-    @CreatedDate
+
     LocalDateTime createdAt;
 
+    @Builder.Default
     Boolean isDeleted = false;
 
     public enum Status {
