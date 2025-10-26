@@ -75,7 +75,7 @@ public class AuthenticationService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found after authentication."));
 
-        // 3. Generate the JWT token
+        // 3. Generate a JWT token
         String jwtToken = jwtService.generateToken(user);
 
         // 4. Map the User entity to the DTO for client response
