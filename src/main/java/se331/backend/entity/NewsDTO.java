@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import se331.backend.security.user.UserDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,6 +19,6 @@ public class NewsDTO {
     String shortDetail;
     String imageNews;
     News.Status status;
-    UserDTO reporter; 
+    UserDTO reporter;
     LocalDateTime createdAt;
 }

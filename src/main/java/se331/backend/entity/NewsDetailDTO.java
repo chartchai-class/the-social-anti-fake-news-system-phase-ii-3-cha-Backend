@@ -8,6 +8,7 @@ import se331.backend.entity.News;
 import se331.backend.security.user.UserDTO;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -22,5 +23,10 @@ public class NewsDetailDTO {
     News.Status status;
     UserDTO reporter;
     LocalDateTime createdAt;
+
+    Long votesFake;
+    Long votesNotFake;
+
+    List<CommentDTO> comments;
 
 }
