@@ -6,46 +6,51 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import se331.backend.entity.News;
-import se331.backend.repository.NewsRepository;
+import se331.backend.entity.NewsRepository;
 import se331.backend.security.user.User;
-import se331.backend.security.user.UserRepository; // Import UserRepository
+
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
 public class NewsServiceImpl implements NewsService {
 
-    // We inject the JPA repositories directly
     private final NewsRepository newsRepository;
-    private final UserRepository userRepository; // Needed to handle reporter info if needed
 
     @Override
     public Page<News> getAllNews(Pageable pageable) {
-        // Find all non-deleted news
+        // Only return news items that are not deleted
         return newsRepository.findByIsDeleted(false, pageable);
     }
 
     @Override
     public News getNewsById(Long id) {
-        // Find non-deleted news by ID
+        // Find news by ID and ensure it's not marked as deleted
         return newsRepository.findByIdAndIsDeleted(id, false).orElse(null);
     }
 
     @Override
     @Transactional
     public News createNews(News news, User reporter) {
-        // Ensure the reporter is attached to the entity
+        // Set necessary metadata before saving
         news.setReporter(reporter);
-        news.setIsDeleted(false); // Ensure it's not deleted by default
-        // The @CreatedDate annotation on News.java will handle createdAt
+        news.setIsDeleted(false);
+        news.setCreatedAt(LocalDateTime.now());
+
         return newsRepository.save(news);
     }
 
     @Override
     public Page<News> searchNews(String keyword, Pageable pageable) {
-        // We need to add the custom search method to our NewsRepository
-        // This is inspired by your friend's code but adapted for our User entity
+        // The search logic calls the complex query defined in the NewsRepository.
+        // It searches for the keyword across four fields, ensuring the item is not deleted (false).
         return newsRepository.findByTopicContainingIgnoreCaseOrShortDetailContainingIgnoreCaseOrReporterFirstnameContainingIgnoreCaseOrReporterLastnameContainingIgnoreCaseAndIsDeleted(
-                keyword, keyword, keyword, keyword, false, pageable
+                keyword,
+                keyword,
+                keyword,
+                keyword,
+                false,
+                pageable
         );
     }
 }
