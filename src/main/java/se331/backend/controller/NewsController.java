@@ -3,70 +3,59 @@ package se331.backend.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
-// Import the new DTOs
-import se331.backend.entity.NewsDTO;
-import se331.backend.entity.NewsDetailDTO;
 import se331.backend.entity.News;
-import se331.backend.security.user.User;
 import se331.backend.service.NewsService;
-import se331.backend.util.LabMapper; // Import our Spring-managed mapper
+import se331.backend.util.LapMapper;
 
 @RestController
-@RequestMapping("/api/v1/news") // Standardized API path
 @RequiredArgsConstructor
 public class NewsController {
+    final NewsService newsService;
 
-    private final NewsService newsService;
-    private final LabMapper labMapper; // Inject our Spring-managed mapper
-
-    @GetMapping
+    @GetMapping("news")
     public ResponseEntity<?> getNewsList(
-            @RequestParam(value = "page", defaultValue = "0") Integer page,
-            @RequestParam(value = "size", defaultValue = "10") Integer size,
-            @RequestParam(value = "keyword", required = false) String keyword
-    ) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<News> newsPage;
+            @RequestParam(value = "limit", required = false) Integer perPage,
+            @RequestParam(value = "_page", required = false) Integer page,
+            @RequestParam(value = "topic", required = false) String topic,
+            @RequestParam(value = "shortDetail", required = false) String shortDetail) {
 
-        if (keyword != null && !keyword.isEmpty()) {
-            newsPage = newsService.searchNews(keyword, pageable);
+        perPage = perPage == null ? 10 : perPage;
+        page = page == null ? 1 : page;
+
+        Page<News> pageOutput;
+
+        if (topic != null) {
+            pageOutput = newsService.searchNews(topic, PageRequest.of(page-1,perPage));
+        } else if (shortDetail != null) {
+            pageOutput = newsService.searchNews(shortDetail, PageRequest.of(page-1, perPage));
         } else {
-            newsPage = newsService.getAllNews(pageable);
+            pageOutput = newsService.getNewList(perPage, page);
         }
-
         HttpHeaders responseHeaders = new HttpHeaders();
-        responseHeaders.set("x-total-count", String.valueOf(newsPage.getTotalElements()));
-
-        Page<NewsDTO> newsDtoPage = newsPage.map(labMapper::toNewsDTO);
-
-        return new ResponseEntity<>(newsDtoPage.getContent(), responseHeaders, HttpStatus.OK);
+        responseHeaders.set("x-total-pages", String.valueOf(pageOutput.getTotalElements()));
+        return new ResponseEntity<>(LapMapper.INSTANCE.getNewsDto(pageOutput.getContent()), responseHeaders, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<?> getNewsById(@PathVariable("id") Long id) {
-        News news = newsService.getNewsById(id);
-        if (news == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News item not found");
+    @GetMapping("news/{id}")
+    public ResponseEntity<?> getNewsById(@PathVariable Long id) {
+        News output = newsService.getNews(id);
+        if (output != null) {
+            return ResponseEntity.ok(LapMapper.INSTANCE.getNewsDto(output));
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"The given id was not found");
         }
-
-        NewsDetailDTO newsDetailDto = labMapper.toNewsDetailDTO(news);
-        return ResponseEntity.ok(newsDetailDto);
     }
 
-    @PostMapping
-    public ResponseEntity<?> createNews(@RequestBody News news, Authentication authentication) {
-        User reporter = (User) authentication.getPrincipal();
-        News createdNews = newsService.createNews(news, reporter);
-        NewsDetailDTO createdNewsDto = labMapper.toNewsDetailDTO(createdNews);
-        return new ResponseEntity<>(createdNewsDto, HttpStatus.CREATED);
+    @PostMapping("/news")
+    public ResponseEntity<?> addNews(@RequestBody News news) {
+        News output = newsService.save(news);
+        return ResponseEntity.ok(LapMapper.INSTANCE.getNewsDto(output));
     }
+
 }
 

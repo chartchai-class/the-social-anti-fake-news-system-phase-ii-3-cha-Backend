@@ -3,92 +3,69 @@ package se331.backend.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import se331.backend.entity.Comment;
 import se331.backend.entity.News;
-import se331.backend.entity.NewsRepository;
-import se331.backend.security.user.Role;
-import se331.backend.security.user.User;
-import se331.backend.security.user.UserRepository;
+import se331.backend.repository.CommentRepository;
+import se331.backend.repository.NewsRepository;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class InitApp implements ApplicationListener<ApplicationReadyEvent> {
-
     final NewsRepository newsRepository;
-    final UserRepository userRepository;
-    final PasswordEncoder passwordEncoder;
+    final CommentRepository commentRepository;
 
     @Override
     @Transactional
     public void onApplicationEvent(ApplicationReadyEvent applicationReadyEvent) {
-
-        User adminUser = User.builder()
-                .firstname("System")
-                .lastname("Admin")
-                .email("admin@cbsd.com")
-                .password(passwordEncoder.encode("admin")) // Hashed Password: admin
-                .profileImageUrl("https://placehold.co/100x100/19B917/white?text=A")
-                .enabled(true)
-                .build();
-        adminUser.getRoles().addAll(List.of(Role.ADMIN, Role.MEMBER, Role.READER));
-        adminUser = userRepository.save(adminUser);
-
-        User memberUser = User.builder()
-                .firstname("Noah")
-                .lastname("Brown")
-                .email("member@cbsd.com")
-                .password(passwordEncoder.encode("member"))
-                .profileImageUrl("https://placehold.co/100x100/007bff/white?text=N")
-                .enabled(true)
-                .build();
-        memberUser.getRoles().add(Role.MEMBER);
-        memberUser.getRoles().add(Role.READER);
-        memberUser = userRepository.save(memberUser);
-
-        User readerUser = User.builder()
-                .firstname("Somchai")
-                .lastname("S.")
-                .email("reader@cbsd.com")
-                .password(passwordEncoder.encode("reader"))
-                .profileImageUrl("https://placehold.co/100x100/ffc107/black?text=S")
-                .enabled(true)
-                .build();
-        readerUser.getRoles().add(Role.READER);
-        readerUser = userRepository.save(readerUser);
-
-        newsRepository.save(News.builder()
+        News n1 = newsRepository.save(News.builder()
                 .topic("Elephants seen flying over Bangkok")
-                .shortDetail("A herd of elephants was reportedly seen flying in a V-formation over the capital city, dazzling onlookers.")
-                .fullDetail("Eyewitnesses claim to have seen a group of elephants with large, feathery wings soaring high above the city's skyline. The event, which has yet to be confirmed by official sources, has sparked widespread debate on social media.")
-                .reporter(memberUser) // LINKED TO MEMBER USER
+                .shortDetail("Brief summary about elephants seen flying over bangkok.")
+                .fullDetail("Reports have emerged about elephants seen flying over bangkok, drawing widespread attention and debate. Eyewitnesses describe unusual details and stories that quickly spread across local and international media.\n\nSocial media platforms were flooded with posts, videos, and photos, many of which went viral within hours. Some users expressed excitement and curiosity, while others raised doubts about the authenticity of the claims.\n\nExperts and officials have weighed in, offering explanations ranging from scientific reasoning to cultural interpretations. While some insist the phenomenon could be plausible, skeptics argue there is little to no solid evidence.")
+                .reporter("Noah Brown")
                 .createdAt(LocalDateTime.parse("2025-07-30T08:30:00"))
                 .status(News.Status.FAKE)
                 .imageNews("https://i.imghippo.com/files/nQC9333Nwc.png")
                 .build());
 
-        newsRepository.save(News.builder()
+        News n2 = newsRepository.save(News.builder()
                 .topic("New study finds chocolate is a vegetable")
-                .shortDetail("A groundbreaking study published in a scientific journal suggests chocolate can be reclassified as a vegetable.")
-                .fullDetail("Reports have emerged about new study finds chocolate is a vegetable, drawing widespread attention and debate. Researchers from the Institute of Fictional Sciences have concluded that because chocolate comes from a cacao bean, which is a plant, it should be considered a vegetable.")
-                .reporter(adminUser) // LINKED TO ADMIN USER
+                .shortDetail("Brief summary about new study finds chocolate is a vegetable.")
+                .fullDetail("Reports have emerged about new study finds chocolate is a vegetable, drawing widespread attention and debate. Eyewitnesses describe unusual details and stories that quickly spread across local and international media.\n\nSocial media platforms were flooded with posts, videos, and photos, many of which went viral within hours. Some users expressed excitement and curiosity, while others raised doubts about the authenticity of the claims.\n\nExperts and officials have weighed in, offering explanations ranging from scientific reasoning to cultural interpretations. While some insist the phenomenon could be plausible, skeptics argue there is little to no solid evidence.\n\nIn response, journalists and researchers have begun fact-checking the claims, compiling data and comparing with historical precedents. The controversy has also sparked memes, jokes, and creative artworks across the internet.\n\nAs the debate continues, the story of this event remains a talking point. Regardless of whether it is confirmed as true or dismissed as a hoax, it has captured the imagination of people worldwide.")
+                .reporter("Somchai S.")
                 .createdAt(LocalDateTime.parse("2025-07-29T03:00:00"))
                 .status(News.Status.NOT_FAKE)
                 .imageNews("https://media.cnn.com/api/v1/images/stellar/prod/gettyimages-1488688505.jpg?q=w_1160,c_fill/f_webp")
                 .build());
 
-        newsRepository.save(News.builder()
-                .topic("The moon is made of green cheese, says astronaut")
-                .shortDetail("An anonymous astronaut claims the moon's surface is entirely composed of green cheese, contrary to scientific consensus.")
-                .fullDetail("During a secret interview, a retired astronaut, who wishes to remain anonymous, stated that all lunar missions have been a cover-up to hide the fact that the moon is, in fact, a giant block of green cheese. NASA has not yet commented on the claim.")
-                .reporter(readerUser) // LINKED TO READER USER
-                .createdAt(LocalDateTime.now())
-                .status(News.Status.FAKE)
-                .imageNews("https://lightsinthedark.com/wp-content/uploads/2015/11/green-moon.jpg")
+        commentRepository.save(Comment.builder()
+                .name("Kenji Tanaka")
+                .vote(Comment.VoteType.FAKE)
+                .comment("Pretty sure this is satire.")
+                .news(n1)
+                .createdAt(LocalDateTime.parse("2025-07-30T15:33:00"))
                 .build());
+
+        commentRepository.save(Comment.builder()
+                .name("Mariya Petrov")
+                .vote(Comment.VoteType.FAKE)
+                .comment("Pretty sure this is satire.")
+                .imageUrl("https://example.com/images/proof1.jpg")
+                .news(n1)
+                .createdAt(LocalDateTime.parse("2025-07-30T15:36:00"))
+                .build());
+
+        commentRepository.save(Comment.builder()
+                .name("Thabo N.")
+                .vote(Comment.VoteType.NOT_FAKE)
+                .comment("Local news mentioned something like this.")
+                .imageUrl("https://example.com/images/screenshot.jpg")
+                .news(n1)
+                .createdAt(LocalDateTime.parse("2025-07-30T15:39:00"))
+                .build());
+
     }
 }

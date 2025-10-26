@@ -5,52 +5,47 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se331.backend.dao.NewsDao;
 import se331.backend.entity.News;
-import se331.backend.entity.NewsRepository;
-import se331.backend.security.user.User;
 
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
 public class NewsServiceImpl implements NewsService {
-
-    private final NewsRepository newsRepository;
+    final NewsDao newsDao;
 
     @Override
-    public Page<News> getAllNews(Pageable pageable) {
-        // Only return news items that are not deleted
-        return newsRepository.findByIsDeleted(false, pageable);
+    public Integer getNewsSize() {
+        return newsDao.getNewsSize();
     }
 
     @Override
-    public News getNewsById(Long id) {
-        // Find news by ID and ensure it's not marked as deleted
-        return newsRepository.findByIdAndIsDeleted(id, false).orElse(null);
+    public Page<News> getNewList(Integer pageSize, Integer page) {
+        return newsDao.getNewsList(pageSize, page);
+    }
+
+    @Override
+    public News getNews(Long id) {
+        return newsDao.getNews(id);
     }
 
     @Override
     @Transactional
     public News createNews(News news, User reporter) {
-        // Set necessary metadata before saving
         news.setReporter(reporter);
-        news.setIsDeleted(false);
-        news.setCreatedAt(LocalDateTime.now());
-
-        return newsRepository.save(news);
+        news.setIsDeleted(false); 
+        return newsDao.save(news);
     }
-
+    
     @Override
-    public Page<News> searchNews(String keyword, Pageable pageable) {
-        // The search logic calls the complex query defined in the NewsRepository.
-        // It searches for the keyword across four fields, ensuring the item is not deleted (false).
-        return newsRepository.findByTopicContainingIgnoreCaseOrShortDetailContainingIgnoreCaseOrReporterFirstnameContainingIgnoreCaseOrReporterLastnameContainingIgnoreCaseAndIsDeleted(
-                keyword,
-                keyword,
-                keyword,
-                keyword,
-                false,
-                pageable
-        );
+    @Transactional
+    public News save(News news) {
+        return newsDao.save(news);
+    }
+	
+    @Override
+    public Page<News> searchNews(String topic, Pageable pageable) {
+        return newsDao.searchNews(topic, pageable);
     }
 }
+
