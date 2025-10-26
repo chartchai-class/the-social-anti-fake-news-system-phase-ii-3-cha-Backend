@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import se331.backend.security.token.TokenRepository; // ADDED: TokenRepository
 import se331.backend.security.user.UserRepository;
 
 @Configuration
@@ -18,11 +19,11 @@ import se331.backend.security.user.UserRepository;
 public class ApplicationConfig {
 
     private final UserRepository userRepository;
+    private final TokenRepository tokenRepository; // ADDED: Inject TokenRepository
 
     /**
      * Provides the UserDetailsService bean.
-     * This is how Spring Security loads a user from the database.
-     * We are telling it to use our UserRepository and find the user by their email address.
+     * Fetches users from the database using email (username).
      */
     @Bean
     public UserDetailsService userDetailsService() {
@@ -32,7 +33,6 @@ public class ApplicationConfig {
 
     /**
      * Provides the PasswordEncoder bean.
-     * We use BCrypt for securely hashing and checking passwords.
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -41,8 +41,6 @@ public class ApplicationConfig {
 
     /**
      * Provides the AuthenticationProvider bean.
-     * This is the component that uses the UserDetailsService and PasswordEncoder
-     * to verify a user's credentials during login.
      */
     @Bean
     public AuthenticationProvider authenticationProvider() {
@@ -54,11 +52,9 @@ public class ApplicationConfig {
 
     /**
      * Exposes the AuthenticationManager as a bean.
-     * This is needed by our AuthenticationService to run the authentication process.
      */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 }
-
