@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class CommentDTO {
     Long id;
-    String name;
+    String voterName;
     Comment.VoteType vote;
     String comment;
     String imageUrl;

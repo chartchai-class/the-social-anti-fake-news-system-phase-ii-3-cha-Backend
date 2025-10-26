@@ -1,9 +1,8 @@
 package se331.backend.entity;
 
-
 import jakarta.persistence.*;
 import lombok.*;
-
+import se331.backend.security.user.User;
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,27 +10,35 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(
+        uniqueConstraints = @UniqueConstraint(columnNames = {"news_id", "voter_id"})
+)
 public class Comment {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Exclude
     Long id;
-    String name;
-    String comment;
     String imageUrl;
-    LocalDateTime createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "voter_id")
+    User voter;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "news_id")
+    News news;
 
     @Enumerated(EnumType.STRING)
     VoteType vote;
 
-    @ManyToOne
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    News news;
+    @Column(columnDefinition = "TEXT")
+    String comment;
+
+    LocalDateTime createdAt;
 
     public enum VoteType {
-        FAKE,
-        NOT_FAKE
+        FAKE, NOT_FAKE
     }
 
     @PrePersist
