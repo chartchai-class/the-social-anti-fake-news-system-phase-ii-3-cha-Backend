@@ -1,6 +1,7 @@
 package se331.backend.util;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 import se331.backend.entity.News;
 import se331.backend.entity.NewsDTO;
@@ -15,6 +16,7 @@ public interface LapMapper {
     NewsDTO getNewsDto(News news);
     List<NewsDTO> getNewsDto(List<News> newsList);
 
+    @Mapping(source = "news.id", target = "newsId")
     CommentDTO getCommentDTO(Comment comment);
     List<CommentDTO> getCommentDTO(List<Comment> comments);
 }
