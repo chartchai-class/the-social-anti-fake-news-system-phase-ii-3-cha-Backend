@@ -5,6 +5,8 @@ import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Builder
@@ -33,8 +35,15 @@ public class News {
 
     LocalDateTime createdAt;
 
+    @OneToMany(mappedBy = "news", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    List<Comment> comments = new ArrayList<>();
+
     @Builder.Default
     Boolean isDeleted = false;
+
 
     public enum Status {
         FAKE, NOT_FAKE, UNDECIDED
