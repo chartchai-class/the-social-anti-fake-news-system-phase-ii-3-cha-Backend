@@ -39,5 +39,12 @@ public class News {
     public enum Status {
         FAKE, NOT_FAKE, UNDECIDED
     }
+    
+    @PrePersist
+    public void prePersist() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+    }
 
 }
