@@ -17,11 +17,30 @@
 	<properties>
 		<java.version>17</java.version>
 		<org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
+		<jjwt.version>0.12.6</jjwt.version> <!-- Re-added jjwt version -->
 		<lombok.version>1.18.34</lombok.version>
-		<!-- REMOVED jjwt.version -->
 	</properties>
 
-	<!-- REMOVED dependencyManagement for jjwt -->
+	<dependencyManagement>
+		<dependencies>
+			<!-- Re-added: Manage JWT versions centrally -->
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-api</artifactId>
+				<version>${jjwt.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-impl</artifactId>
+				<version>${jjwt.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-jackson</artifactId>
+				<version>${jjwt.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<dependencies>
 		<!-- Spring Boot Starters -->
@@ -68,16 +87,24 @@
 			<version>${org.mapstruct.version}</version>
 		</dependency>
 
-		<!-- NEW: Replaced jjwt with Auth0 Java JWT -->
+		<!-- Re-added: JWT Dependencies (Version inherited from dependencyManagement) -->
 		<dependency>
-			<groupId>com.auth0</groupId>
-			<artifactId>java-jwt</artifactId>
-			<version>4.4.0</version>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 
-		<!-- REMOVED: jjwt-api -->
-		<!-- REMOVED: jjwt-impl -->
-		<!-- REMOVED: jjwt-jackson -->
+		<!-- REMOVED: com.auth0:java-jwt -->
+
 	</dependencies>
 
 	<build>
