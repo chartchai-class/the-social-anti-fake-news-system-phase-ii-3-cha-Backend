@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import se331.backend.security.user.User;
+import se331.backend.security.user.User; 
 
 @Data
 @Builder
@@ -16,20 +16,20 @@ public class Token {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    public Integer id;
 
-    @Column(unique = true, length = 500) // JWTs are long strings
-    private String token;
+    @Column(unique = true, length = 500)
+    public String token;
 
     @Enumerated(EnumType.STRING)
-    private TokenType tokenType;
+    @Builder.Default
+    public TokenType tokenType = TokenType.BEARER;
 
-    private boolean revoked;
+    public boolean revoked;
 
-    private boolean expired;
+    public boolean expired;
 
-    // Link back to the user who owns this token
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    private User user;
+    public User user;
 }
