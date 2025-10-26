@@ -2,45 +2,42 @@ package se331.backend.util;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-// Import the DTOs and Entities
-import se331.backend.entity.NewsDTO;
-import se331.backend.entity.NewsDetailDTO;
-import se331.backend.entity.News;
-import se331.backend.security.user.UserDTO;
+import org.mapstruct.factory.Mappers;
+import se331.backend.entity.*;
 import se331.backend.security.auth.UserAuthDTO;
 import se331.backend.security.user.User;
+import se331.backend.security.user.UserDTO;
 
 import java.util.List;
 
-/**
- * Main MapStruct interface for the application.
- * Using componentModel = "spring" allows this mapper to be injected as a bean.
- */
-@Mapper(componentModel = "spring")
+@Mapper
 public interface LabMapper {
+    LabMapper INSTANCE = Mappers.getMapper(LabMapper.class);
 
-    // --- User Mappings ---
+    NewsDTO getNewsDto(News news);
+    List<NewsDTO> getNewsDto(List<News> newsList);
+
+    @Mapping(source = "votesFake", target = "votesFake")
+    @Mapping(source = "votesNotFake", target = "votesNotFake")
+    @Mapping(source = "comments", target = "comments")
+    NewsDetailDTO getNewsDetailDTO(News news);
+
+
+    @Mapping(source = "news.id", target = "newsId")
+    @Mapping(expression = "java(comment.getVoter().getFirstname() + \" \" + comment.getVoter().getLastname())",
+            target = "voterName")
+    CommentDTO getCommentDTO(Comment comment);
+    List<CommentDTO> getCommentDTO(List<Comment> comments);
+
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "news", ignore = true)
+    @Mapping(target = "voter", ignore = true)
+    Comment toCommentEntity(CommentPostDTO dto);
+
     UserDTO toUserDTO(User user);
     List<UserDTO> toUserDTO(List<User> users);
     UserAuthDTO toUserAuthDTO(User user);
 
-    // --- News Mappings (NEW) ---
-
-    /**
-     * Maps a News entity to a NewsDTO (for list view).
-     * MapStruct will automatically use the toUserDTO(User user) method
-     * to map the 'reporter' field from User to UserDTO.
-     */
-    NewsDTO toNewsDTO(News news);
-
-    /**
-     * Maps a list of News entities to a list of NewsDTOs.
-     */
-    List<NewsDTO> toNewsDTOList(List<News> newsList);
-
-    /**
-     * Maps a News entity to a NewsDetailDTO (for detail view).
-     */
-    NewsDetailDTO toNewsDetailDTO(News news);
 }
-
