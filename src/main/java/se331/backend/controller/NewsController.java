@@ -29,7 +29,6 @@ public class NewsController {
 
     @GetMapping
     public ResponseEntity<?> getNewsList(
-            // Use standard Spring 'page' (0-indexed) and 'size'
             @RequestParam(value = "page", defaultValue = "0") Integer page,
             @RequestParam(value = "size", defaultValue = "10") Integer size,
             @RequestParam(value = "keyword", required = false) String keyword
@@ -46,7 +45,6 @@ public class NewsController {
         HttpHeaders responseHeaders = new HttpHeaders();
         responseHeaders.set("x-total-count", String.valueOf(newsPage.getTotalElements()));
 
-        // Map the Page<News> to a Page<NewsDTO> using the mapper
         Page<NewsDTO> newsDtoPage = newsPage.map(labMapper::toNewsDTO);
 
         return new ResponseEntity<>(newsDtoPage.getContent(), responseHeaders, HttpStatus.OK);
@@ -59,21 +57,14 @@ public class NewsController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News item not found");
         }
 
-        // Map the News entity to a NewsDetailDTO
         NewsDetailDTO newsDetailDto = labMapper.toNewsDetailDTO(news);
         return ResponseEntity.ok(newsDetailDto);
     }
 
     @PostMapping
-    // We can add role-based security checks later using:
-    // @PreAuthorize("hasAnyRole('MEMBER', 'ADMIN')")
     public ResponseEntity<?> createNews(@RequestBody News news, Authentication authentication) {
-        // Get the authenticated user principal from the security context
         User reporter = (User) authentication.getPrincipal();
-
         News createdNews = newsService.createNews(news, reporter);
-
-        // Map the created News entity to a NewsDetailDTO for the response
         NewsDetailDTO createdNewsDto = labMapper.toNewsDetailDTO(createdNews);
         return new ResponseEntity<>(createdNewsDto, HttpStatus.CREATED);
     }
