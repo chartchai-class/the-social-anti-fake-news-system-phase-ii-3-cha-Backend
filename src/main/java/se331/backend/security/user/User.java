@@ -45,19 +45,12 @@ public class User implements UserDetails {
     @Builder.Default
     private List<Role> roles = new ArrayList<>();
 
-    // ADDED: Link to the Token entity (one user can have many tokens)
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    @ToString.Exclude // Prevents stack overflow when logging
+    @ToString.Exclude
     private List<Token> tokens = new ArrayList<>();
 
-    // Optional: Add relationship back to News if needed
-    // @OneToMany(mappedBy = "reporter")
-    // @Builder.Default
-    // private List<News> reportedNews = new ArrayList<>();
 
-
-    // --- UserDetails Implementation ---
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

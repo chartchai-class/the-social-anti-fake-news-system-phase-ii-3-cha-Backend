@@ -8,10 +8,6 @@ import se331.backend.security.user.Role;
 
 import java.util.List;
 
-/**
- * A simplified DTO for representing a User,
- * often used when embedding user info in other objects (like a news reporter).
- */
 @Data
 @Builder
 @NoArgsConstructor
