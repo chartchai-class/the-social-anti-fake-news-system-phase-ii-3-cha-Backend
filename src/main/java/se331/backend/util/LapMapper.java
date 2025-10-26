@@ -4,7 +4,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 import se331.backend.entity.News;
 import se331.backend.entity.NewsDTO;
-
+import se331.backend.entity.Comment;
+import se331.backend.entity.CommentDTO;
 import java.util.List;
 
 @Mapper
@@ -13,4 +14,7 @@ public interface LapMapper {
 
     NewsDTO getNewsDto(News news);
     List<NewsDTO> getNewsDto(List<News> newsList);
+
+    CommentDTO getCommentDTO(Comment comment);
+    List<CommentDTO> getCommentDTO(List<Comment> comments);
 }
