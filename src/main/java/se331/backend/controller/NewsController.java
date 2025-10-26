@@ -6,16 +6,27 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import se331.backend.entity.Comment;
+import se331.backend.entity.CommentDTO;
+import se331.backend.entity.CommentPostDTO;
 import se331.backend.entity.News;
+import se331.backend.security.user.User;
+import se331.backend.security.user.UserRepository;
+import se331.backend.service.CommentService;
 import se331.backend.service.NewsService;
-import se331.backend.util.LapMapper;
+import se331.backend.util.LabMapper;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/v1")
 public class NewsController {
     final NewsService newsService;
+    final UserRepository userRepository;
+    final CommentService commentService;
 
     @GetMapping("news")
     public ResponseEntity<?> getNewsList(
@@ -38,14 +49,14 @@ public class NewsController {
         }
         HttpHeaders responseHeaders = new HttpHeaders();
         responseHeaders.set("x-total-pages", String.valueOf(pageOutput.getTotalElements()));
-        return new ResponseEntity<>(LapMapper.INSTANCE.getNewsDto(pageOutput.getContent()), responseHeaders, HttpStatus.OK);
+        return new ResponseEntity<>(LabMapper.INSTANCE.getNewsDto(pageOutput.getContent()), responseHeaders, HttpStatus.OK);
     }
 
     @GetMapping("news/{id}")
     public ResponseEntity<?> getNewsById(@PathVariable Long id) {
         News output = newsService.getNews(id);
         if (output != null) {
-            return ResponseEntity.ok(LapMapper.INSTANCE.getNewsDto(output));
+            return ResponseEntity.ok(LabMapper.INSTANCE.getNewsDetailDTO(output));
         } else {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"The given id was not found");
         }
@@ -54,7 +65,7 @@ public class NewsController {
     @PostMapping("/news")
     public ResponseEntity<?> addNews(@RequestBody News news) {
         News output = newsService.save(news);
-        return ResponseEntity.ok(LapMapper.INSTANCE.getNewsDto(output));
+        return ResponseEntity.ok(LabMapper.INSTANCE.getNewsDto(output));
     }
 
 }
