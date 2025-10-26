@@ -153,7 +153,8 @@ public class JwtService {
     private Claims extractAllClaims(String token) {
         try {
             // This is the correct syntax for jjwt 0.12.x
-            return Jwts.parserBuilder()           // Start building the parser
+            return Jwts.
+                     parser()           // Start building the parser
                     .setSigningKey(getSignInKey()) // Set the secret key
                     .build()                     // Build the JwtParser
                     .parseClaimsJws(token)       // Parse the signed token
