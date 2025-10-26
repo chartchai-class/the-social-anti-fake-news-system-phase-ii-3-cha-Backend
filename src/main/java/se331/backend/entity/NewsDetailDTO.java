@@ -9,10 +9,6 @@ import se331.backend.security.user.UserDTO;
 
 import java.time.LocalDateTime;
 
-/**
- * A DTO for the detailed view of a News item.
- * Includes all fields from the list view plus the fullDetail.
- */
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,11 +17,10 @@ public class NewsDetailDTO {
     Long id;
     String topic;
     String shortDetail;
-    String fullDetail; // The main extra field
+    String fullDetail;
     String imageNews;
     News.Status status;
-    UserDTO reporter; // Use the UserDTO
+    UserDTO reporter;
     LocalDateTime createdAt;
 
-    // We will add lists of comments/votes here later
 }

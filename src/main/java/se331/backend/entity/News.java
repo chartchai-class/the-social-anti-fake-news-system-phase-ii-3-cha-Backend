@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-import se331.backend.security.user.User; // <<< ENSURE THIS IMPORT IS PRESENT
+import se331.backend.security.user.User;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@EntityListeners(AuditingEntityListener.class) // Needed for @CreatedDate
+@EntityListeners(AuditingEntityListener.class)
 public class News {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,12 +23,11 @@ public class News {
     String topic;
 
     @Column(columnDefinition = "TEXT")
-    String shortDetail; // Use camelCase
+    String shortDetail;
 
     @Column(columnDefinition = "TEXT")
-    String fullDetail; // Use camelCase
-
-    String imageNews; // Consider renaming to imageUrl
+    String fullDetail;
+    String imageNews;
 
     @Enumerated(EnumType.STRING)
     @Builder.Default
@@ -36,15 +35,13 @@ public class News {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reporter_id")
-    User reporter; // Field using the User class
-
+    User reporter;
     @CreatedDate
     LocalDateTime createdAt;
 
     @Builder.Default
     Boolean isDeleted = false;
 
-    // Inner enum
     public enum Status {
         FAKE, NOT_FAKE, UNDECIDED
     }

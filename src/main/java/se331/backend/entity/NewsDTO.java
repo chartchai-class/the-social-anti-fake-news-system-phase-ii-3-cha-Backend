@@ -10,8 +10,7 @@ import se331.backend.security.user.UserDTO;
 import java.time.LocalDateTime;
 
 /**
- * A DTO for representing News in a list view.
- * It includes a simplified UserDTO for the reporter.
+ * DTO for representing News in a list view.
  */
 @Data
 @Builder
@@ -23,6 +22,6 @@ public class NewsDTO {
     String shortDetail;
     String imageNews;
     News.Status status;
-    UserDTO reporter; // Use the UserDTO we created earlier
+    UserDTO reporter; // Assuming UserDTO is in the user package
     LocalDateTime createdAt;
 }
