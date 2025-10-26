@@ -40,13 +40,13 @@ public class NewsServiceImpl implements NewsService {
         news.setIsDeleted(false); 
         return newsDao.save(news);
     }
-    
+
     @Override
     @Transactional
     public News save(News news) {
         return newsDao.save(news);
     }
-	
+
     @Override
     public Page<News> searchNews(String topic, Pageable pageable) {
         return newsDao.searchNews(topic, pageable);

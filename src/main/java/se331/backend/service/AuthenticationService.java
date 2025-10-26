@@ -1,4 +1,4 @@
-package se331.backend.security.auth;
+package se331.backend.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,22 +10,21 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import se331.backend.security.config.JwtService;
+import se331.backend.repository.TokenRepository;
+import se331.backend.security.auth.AuthenticationRequest;
+import se331.backend.security.auth.AuthenticationResponse;
+import se331.backend.security.auth.RegisterRequest;
+import se331.backend.security.auth.UserAuthDTO;
 import se331.backend.security.token.Token; // ADDED
-import se331.backend.security.token.TokenRepository; // ADDED
 import se331.backend.security.token.TokenType; // ADDED
 import se331.backend.security.user.Role;
 import se331.backend.security.user.User;
-import se331.backend.security.user.UserRepository;
+import se331.backend.repository.UserRepository;
 import se331.backend.util.LabMapper;
 
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Service class that handles the core logic for user registration and authentication,
- * including token persistence and refresh token handling (as per old lab).
- */
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
@@ -71,7 +70,7 @@ public class AuthenticationService {
     }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
-     // Authenticate credentials
+        // Authenticate credentials
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), // Our project uses email as username

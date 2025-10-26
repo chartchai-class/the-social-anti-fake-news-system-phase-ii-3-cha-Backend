@@ -1,9 +1,9 @@
-package se331.backend.security.token;
+package se331.backend.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import se331.backend.security.user.User; // Import User
+import se331.backend.security.token.Token;
 
 import java.util.List;
 import java.util.Optional;
