@@ -11,37 +11,22 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import se331.backend.security.token.TokenRepository; // ADDED: TokenRepository
+import se331.backend.security.token.TokenRepository; // ADDED
 import se331.backend.security.user.UserRepository;
 
 @Configuration
 @RequiredArgsConstructor
 public class ApplicationConfig {
 
-    private final UserRepository userRepository;
-    private final TokenRepository tokenRepository; // ADDED: Inject TokenRepository
+    private final UserRepository userRepository; // Corrected field name
+    private final TokenRepository tokenRepository; // ADDED
 
-    /**
-     * Provides the UserDetailsService bean.
-     * Fetches users from the database using email (username).
-     */
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> userRepository.findByEmail(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
-    /**
-     * Provides the PasswordEncoder bean.
-     */
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    /**
-     * Provides the AuthenticationProvider bean.
-     */
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -50,11 +35,14 @@ public class ApplicationConfig {
         return authProvider;
     }
 
-    /**
-     * Exposes the AuthenticationManager as a bean.
-     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
 }

@@ -13,20 +13,23 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import se331.backend.security.token.TokenRepository; // ADDED
 
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-/**
- * A filter that runs once per request to intercept and validate the JWT token.
- * If the token is valid, it sets the user authentication in the Spring Security context.
- */
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
-    // private final TokenRepository tokenRepository; // Uncomment if you add token DB
+    private final TokenRepository tokenRepository; // ADDED
+
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
+
 
     @Override
     protected void doFilterInternal(
@@ -34,56 +37,53 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
-
-        // 1. Get the Authorization header
-        final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String userEmail; // We use email as the username
-
-        // 2. Check if the header is present and formatted correctly (starts with "Bearer ")
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response); // If not, continue the filter chain
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
             return;
         }
-
-        // 3. Extract the token (everything after "Bearer ")
+        if (request.getServletPath().contains("/api/v1/auth")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+        final String authHeader = request.getHeader("Authorization");
+        final String jwt;
+        final String userEmail;
+        if (authHeader == null ||!authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         jwt = authHeader.substring(7);
 
-        // 4. Extract the user's email (subject) from the token
+        // Use try-catch here as jwtService.extractUsername can throw exceptions for invalid/expired tokens
         try {
             userEmail = jwtService.extractUsername(jwt);
         } catch (Exception e) {
-            // Token is invalid/expired
-            logger.warn("Could not extract username from JWT: " + e.getMessage());
+            logger.warn("JWT extraction failed: {}", e.getMessage());
             filterChain.doFilter(request, response);
             return;
         }
 
-
-        // 5. If we have a user email AND the user is not already authenticated
         if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            // 6. Load the user details from the database
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
-            // 7. Validate the token
-            // (Add DB check here if implementing token revocation)
-            if (jwtService.isTokenValid(jwt, userDetails)) {
-                // 8. Create an authentication token
+            // ADDED: Database check for token validity (revoked/expired by server action)
+            boolean isTokenValid = tokenRepository.findByToken(jwt)
+                    .map(t -> !t.isExpired() && !t.isRevoked())
+                    .orElse(false);
+
+            // FINAL CHECK: Both signature validity and database validity must pass
+            if (jwtService.isTokenValid(jwt, userDetails) && isTokenValid) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userDetails,
-                        null, // Credentials (password) are not needed for token auth
+                        null,
                         userDetails.getAuthorities()
                 );
                 authToken.setDetails(
                         new WebAuthenticationDetailsSource().buildDetails(request)
                 );
-                // 9. Set the authentication in the Spring Security context
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
-
-        // 10. Continue the filter chain
         filterChain.doFilter(request, response);
     }
 }
-
