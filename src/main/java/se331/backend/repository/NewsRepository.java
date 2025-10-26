@@ -24,10 +24,8 @@ public interface NewsRepository extends JpaRepository<News, Long> {
      */
     Optional<News> findByIdAndIsDeleted(Long id, Boolean isDeleted);
 
-    /**
-     * Searches for news items (not deleted) based on a keyword.
+    /**  * Searches for news items (not deleted) based on a keyword.
      * The keyword is matched against the topic, short detail, or the reporter's firstname or lastname.
-     * This method is inspired by your friend's code but adapted for our User entity.
      */
     Page<News> findByTopicContainingIgnoreCaseOrShortDetailContainingIgnoreCaseOrReporterFirstnameContainingIgnoreCaseOrReporterLastnameContainingIgnoreCaseAndIsDeleted(
             String topicKeyword,
