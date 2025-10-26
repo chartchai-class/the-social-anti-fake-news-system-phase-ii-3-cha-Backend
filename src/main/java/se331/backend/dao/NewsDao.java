@@ -1,4 +1,14 @@
 package se331.backend.dao;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import se331.backend.entity.News;
+import se331.backend.entity.NewsDTO;
+
 public interface NewsDao {
+    Integer getNewsSize();
+    Page<News> getNewsList(Integer pageSize, Integer page);
+    News getNews(Long id);
+    News save(News news);
+    Page<News> searchNews(String keyword, Pageable pageable);
 }
