@@ -5,14 +5,18 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se331.backend.dao.CommentDao;
 import se331.backend.dao.NewsDao;
+import se331.backend.entity.Comment;
 import se331.backend.entity.News;
+import se331.backend.security.user.User;
 
 
 @Service
 @RequiredArgsConstructor
 public class NewsServiceImpl implements NewsService {
     final NewsDao newsDao;
+    final CommentDao commentDao;
 
     @Override
     public Integer getNewsSize() {
@@ -46,6 +50,34 @@ public class NewsServiceImpl implements NewsService {
     @Override
     public Page<News> searchNews(String topic, Pageable pageable) {
         return newsDao.searchNews(topic, pageable);
+    }
+
+    @Override
+    @Transactional
+    public void recalcVotesAndStatus(Long newsId) {
+        News news = newsDao.getNews(newsId);
+        if (news == null) return;
+
+        long fake = 0;
+        long notFake = 0;
+
+        // load comments for this news
+        java.util.List<Comment> comments = commentDao.findAllByNews(news);
+
+        for (Comment c : comments) {
+            if (c.getVote() == null) continue;
+            if (c.getVote() == Comment.VoteType.FAKE) fake++;
+            else if (c.getVote() == Comment.VoteType.NOT_FAKE) notFake++;
+        }
+
+        news.setVotesFake(fake);
+        news.setVotesNotFake(notFake);
+
+        if (fake > notFake) news.setStatus(News.Status.FAKE);
+        else if (notFake > fake) news.setStatus(News.Status.NOT_FAKE);
+        else news.setStatus(News.Status.UNDECIDED);
+
+        newsDao.save(news);
     }
 }
 
