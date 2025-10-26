@@ -1,0 +1,43 @@
+package se331.backend.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import se331.backend.dao.NewsDao;
+import se331.backend.entity.News;
+
+
+@Service
+@RequiredArgsConstructor
+public class NewsServiceImpl implements NewsService {
+    final NewsDao newsDao;
+
+    @Override
+    public Integer getNewsSize() {
+        return newsDao.getNewsSize();
+    }
+
+    @Override
+    public Page<News> getNewList(Integer pageSize, Integer page) {
+        return newsDao.getNewsList(pageSize, page);
+    }
+
+    @Override
+    public News getNews(Long id) {
+        return newsDao.getNews(id);
+    }
+
+    @Override
+    @Transactional
+    public News save(News news) {
+        return newsDao.save(news);
+    }
+
+    @Override
+    public Page<News> searchNews(String topic, Pageable pageable) {
+        return newsDao.searchNews(topic, pageable);
+    }
+}
+

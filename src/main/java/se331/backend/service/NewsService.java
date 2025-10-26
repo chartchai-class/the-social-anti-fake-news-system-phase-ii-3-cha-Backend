@@ -1,4 +1,13 @@
 package se331.backend.service;
 
-public class NewsService {
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import se331.backend.entity.News;
+
+public interface NewsService {
+    Integer getNewsSize();
+    Page<News> getNewList(Integer pageSize, Integer page);
+    News getNews(Long id);
+    Page<News> searchNews(String name, Pageable pageable);
+    News save(News news);
 }
