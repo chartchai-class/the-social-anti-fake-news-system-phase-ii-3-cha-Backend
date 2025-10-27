@@ -6,6 +6,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -66,6 +67,17 @@ public class NewsController {
     public ResponseEntity<?> addNews(@RequestBody News news) {
         News output = newsService.save(news);
         return ResponseEntity.ok(LabMapper.INSTANCE.getNewsDto(output));
+    }
+
+    @DeleteMapping("/news/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteNews(@PathVariable Long id) {
+        News news = newsService.getNews(id);
+        if (news == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found");
+        }
+        newsService.deleteNews(id);
+        return ResponseEntity.noContent().build();
     }
 
 }
