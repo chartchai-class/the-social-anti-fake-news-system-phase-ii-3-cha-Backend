@@ -11,8 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import se331.backend.security.token.TokenRepository;
-import se331.backend.security.token.Token; // ADDED
-import se331.backend.security.token.TokenType; // ADDED
+import se331.backend.security.token.Token;
+import se331.backend.security.token.TokenType;
 import se331.backend.security.user.Role;
 import se331.backend.security.user.User;
 import se331.backend.security.user.UserRepository;
@@ -26,12 +26,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AuthenticationService {
 
-    private final UserRepository userRepository; // Renamed to userRepository to match our project convention
-    private final TokenRepository tokenRepository; // ADDED INJECTION
+    private final UserRepository userRepository;
+    private final TokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
-    private final LabMapper labMapper;
 
     @Transactional
     public AuthenticationResponse register(RegisterRequest request) {
@@ -45,19 +44,17 @@ public class AuthenticationService {
                 .firstname(request.getFirstname())
                 .lastname(request.getLastname())
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword())) // HASH PASSWORD
+                .password(passwordEncoder.encode(request.getPassword()))
                 .profileImageUrl(request.getProfileImageUrl())
                 .enabled(true)
                 .build();
 
         user.getRoles().add(Role.READER);
+        User savedUser = userRepository.save(user);
 
-        user = userRepository.save(user);
-
-        // Generate tokens upon registration (Required by old lab flow)
-        String jwtToken = jwtService.generateToken(user);
-        String refreshToken = jwtService.generateRefreshToken(user); // Assumes JwtService has this
-        saveUserToken(user, jwtToken);
+        String jwtToken = jwtService.generateToken(savedUser);
+        String refreshToken = jwtService.generateRefreshToken(savedUser);
+        saveUserToken(savedUser, jwtToken);
 
         return AuthenticationResponse.builder()
                 .message("User registration successful. Please log in.")
@@ -67,25 +64,23 @@ public class AuthenticationService {
     }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
-        // Authenticate credentials
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getEmail(), // Our project uses email as username
+                        request.getEmail(),
                         request.getPassword()
                 )
         );
-        // Fetch the user
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found after authentication."));
-        //  Generate tokens
+
         String jwtToken = jwtService.generateToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
-        //Revoke previous tokens and save the new access token
+
         revokeAllUserTokens(user);
         saveUserToken(user, jwtToken);
-        // Map the DTO
-        UserAuthDTO userAuthDTO = labMapper.toUserAuthDTO(user);
-        // Return the tokens and user data
+
+        UserAuthDTO userAuthDTO = LabMapper.INSTANCE.toUserAuthDTO(user);
+
         return AuthenticationResponse.builder()
                 .accessToken(jwtToken)
                 .refreshToken(refreshToken)
@@ -140,7 +135,7 @@ public class AuthenticationService {
                 AuthenticationResponse authResponse = AuthenticationResponse.builder()
                         .accessToken(accessToken)
                         .refreshToken(refreshToken)
-                        .user(labMapper.toUserAuthDTO(user))
+                        .user(LabMapper.INSTANCE.toUserAuthDTO(user))
                         .build();
 
                 new ObjectMapper().writeValue(response.getOutputStream(), authResponse);
@@ -148,3 +143,4 @@ public class AuthenticationService {
         }
     }
 }
+
