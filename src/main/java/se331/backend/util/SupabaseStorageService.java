@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -33,10 +34,31 @@ public class SupabaseStorageService {
 
     public String uploadFile(MultipartFile file) throws IOException {
 
-        Path tempFile = Files.createTempFile("upload-", file.getOriginalFilename());
+        String originalFilename = file.getOriginalFilename();
+        String safeFilename = originalFilename == null ? "" : originalFilename;
+
+        int lastSlash = Math.max(safeFilename.lastIndexOf('/'), safeFilename.lastIndexOf('\\'));
+        if (lastSlash >= 0) {
+            safeFilename = safeFilename.substring(lastSlash + 1);
+        }
+
+        String baseName = safeFilename;
+        String extension = "";
+        int lastDot = safeFilename.lastIndexOf('.');
+        if (lastDot >= 0) {
+            baseName = safeFilename.substring(0, lastDot);
+            extension = safeFilename.substring(lastDot).toLowerCase(Locale.ROOT);
+        }
+        if (baseName.isBlank()) {
+            baseName = "image";
+        }
+        baseName = baseName.replaceAll("[^a-zA-Z0-9-_]", "_");
+        String sanitizedFilename = extension.isEmpty() ? baseName : baseName + extension;
+
+        Path tempFile = Files.createTempFile("upload-", extension.isEmpty() ? ".tmp" : extension);
         Files.copy(file.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
 
-        String saltFileName = LocalDateTime.now().format(formatter) + "-" + file.getOriginalFilename();
+        String saltFileName = LocalDateTime.now().format(formatter) + "-" + sanitizedFilename;
 
         PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                 .bucket(bucketName)
@@ -52,20 +74,16 @@ public class SupabaseStorageService {
         return url;
     }
     public StorageFileDto uploadImage(MultipartFile file) throws ServletException, IOException {
-        String fileName = file.getOriginalFilename();
-        if (fileName != null && !fileName.isEmpty() && fileName.contains(".")) {
-            final String extension = fileName.substring(fileName.lastIndexOf('.') + 1);
-            String[] allowedExt = {"jpg", "jpeg", "png", "gif"};
-            for (String s : allowedExt) {
-                if (extension.equals(s)) {
-                    String urlName = this.uploadFile(file);
-                    return StorageFileDto.builder()
-                            .name(urlName)
-                            .build();
-                }
-            }
+        if (file == null || file.isEmpty()) {
+            throw new ServletException("file must not be empty");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.toLowerCase(Locale.ROOT).startsWith("image/")) {
             throw new ServletException("file must be an image");
         }
-        return null;
+        String urlName = this.uploadFile(file);
+        return StorageFileDto.builder()
+                .name(urlName)
+                .build();
     }
 }
