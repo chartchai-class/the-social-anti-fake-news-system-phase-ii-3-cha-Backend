@@ -27,7 +27,7 @@ spring:
 
 supabase:
   storage:
-    endpoint: https://zehlzgolhfjoxausgckq.storage.supabase.co/storage/v1/s3
+    endpoint: https://zehlzgolhfjoxausgckq.storage.supabase.co/v1/s3
     endpoint_output: https://zehlzgolhfjoxausgckq.storage.supabase.co/storage/v1/object/public
     bucket: 3cha
     region: ap-southeast-1
