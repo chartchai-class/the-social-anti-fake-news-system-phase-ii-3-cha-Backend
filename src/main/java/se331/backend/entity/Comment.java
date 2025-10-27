@@ -44,6 +44,9 @@ public class Comment {
     @ElementCollection
     List<String> imageUrl;
 
+    @Builder.Default
+    private Boolean isDeleted = false;
+
     @PrePersist
     public void prePersist() {
         if (this.createdAt == null) {
@@ -51,3 +54,4 @@ public class Comment {
         }
     }
 }
+

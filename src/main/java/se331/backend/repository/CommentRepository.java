@@ -11,6 +11,13 @@ import java.util.Optional;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
     List<Comment> findAllByNewsOrderByCreatedAtDesc(News news);
+
     Page<Comment> findAllByNewsOrderByCreatedAtDesc(News news, Pageable pageable);
+
     Optional<Comment> findByIdAndNews(Long id, News news);
+    List<Comment> findByNewsIdAndIsDeleted(Long newsId, Boolean isDeleted);
+
+    Page<Comment> findByNewsIdAndIsDeleted(Long newsId, Boolean isDeleted, Pageable pageable);
+    Optional<Comment> findByNewsIdAndVoterId(Long newsId, Integer voterId);
 }
+

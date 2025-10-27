@@ -37,6 +37,7 @@ public class CommentController {
                                                  @RequestParam(value = "page",defaultValue = "1")Integer page,
                                                  @RequestParam(value = "pageSize",defaultValue = "5")Integer pageSize) {
         Page<Comment> commentPage = commentService.getComment(newsId, PageRequest.of(page-1, pageSize));
+
         return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(commentPage.getContent()));
     }
 
@@ -49,7 +50,7 @@ public class CommentController {
     public ResponseEntity<CommentDTO> voteAndComment(@PathVariable Long newsId,
                                                      @RequestBody CommentPostDTO dto) {
 
-        News news = newsService.getNews(newsId);
+        News news = newsService.getNewsById(newsId);
         if (news == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found");
         }
@@ -63,9 +64,9 @@ public class CommentController {
         comment.setVoter(user);
 
         Comment saved = commentService.save(comment);
+
         return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(saved));
     }
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/comments/{id}")

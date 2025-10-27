@@ -11,15 +11,15 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import se331.backend.security.token.TokenRepository; // ADDED
+import se331.backend.security.token.TokenRepository;
 import se331.backend.security.user.UserRepository;
 
 @Configuration
 @RequiredArgsConstructor
 public class ApplicationConfig {
 
-    private final UserRepository userRepository; // Corrected field name
-    private final TokenRepository tokenRepository; // ADDED
+    private final UserRepository userRepository;
+    private final TokenRepository tokenRepository;
 
     @Bean
     public UserDetailsService userDetailsService() {

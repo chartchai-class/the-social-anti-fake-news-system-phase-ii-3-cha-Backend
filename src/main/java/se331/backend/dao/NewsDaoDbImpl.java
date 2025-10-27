@@ -14,7 +14,7 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
-@Profile("db")
+@Profile("db") // This means this file will only be used if the "db" profile is active
 public class NewsDaoDbImpl implements NewsDao{
     final NewsRepository newsRepository;
 
@@ -27,12 +27,14 @@ public class NewsDaoDbImpl implements NewsDao{
     public Page<News> getNewsList(Integer pageSize, Integer page){
         pageSize = (pageSize == null) ? 10 : pageSize;
         page = (page == null) ? 1 : page;
-        return newsRepository.findAll(PageRequest.of(page-1, pageSize));
+
+        // FIX: Call the correct repository method that includes the 'isDeleted' flag
+        return newsRepository.findByIsDeleted(false, PageRequest.of(page-1, pageSize));
     }
 
     @Override
     public News getNews(Long id) {
-        return newsRepository.findById(id).orElse(null);
+        return newsRepository.findByIdAndIsDeleted(id, false).orElse(null);
     }
 
     @Override
@@ -42,13 +44,16 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public Page<News> searchNews(String keyword, Pageable pageable) {
-        return newsRepository.findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporter_FirstnameIgnoreCaseContainingOrReporter_LastnameIgnoreCaseContaining(
-                keyword, keyword, keyword, keyword, pageable
+        return newsRepository.findByTopicContainingIgnoreCaseOrShortDetailContainingIgnoreCaseOrReporterFirstnameContainingIgnoreCaseOrReporterLastnameContainingIgnoreCaseAndIsDeleted(
+                keyword, keyword, keyword, keyword, false, pageable
         );
     }
-
     @Override
     public void delete(Long id) {
-        newsRepository.deleteById(id);
+        News news = this.getNews(id);
+        if (news != null) {
+            news.setIsDeleted(true);
+            newsRepository.save(news);
+        }
     }
 }

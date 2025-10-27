@@ -3,19 +3,23 @@ package se331.backend.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import se331.backend.entity.News;
 
-import java.util.List;
+import java.util.Optional;
 
 public interface NewsRepository extends JpaRepository<News,Long> {
-    List<News> findAll();
-    Page<News> findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporter_FirstnameIgnoreCaseContainingOrReporter_LastnameIgnoreCaseContaining(
-            String topic,
-            String shortDetail,
-            String reporterFirstname,
-            String reporterLastname,
-            Pageable pageRequest
+
+    Page<News> findByIsDeleted(Boolean isDeleted, Pageable pageable);
+
+    Optional<News> findByIdAndIsDeleted(Long id, Boolean isDeleted);
+
+    Page<News> findByTopicContainingIgnoreCaseOrShortDetailContainingIgnoreCaseOrReporterFirstnameContainingIgnoreCaseOrReporterLastnameContainingIgnoreCaseAndIsDeleted(
+            String topicKeyword,
+            String detailKeyword,
+            String reporterFirstNameKeyword,
+            String reporterLastNameKeyword,
+            Boolean isDeleted,
+            Pageable pageable
     );
 }
 
