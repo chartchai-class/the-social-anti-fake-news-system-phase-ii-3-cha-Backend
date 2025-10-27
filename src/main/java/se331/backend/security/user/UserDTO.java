@@ -4,10 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import se331.backend.security.user.Role;
-
 import java.util.List;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -16,5 +13,8 @@ public class UserDTO {
     private Integer id;
     private String firstname;
     private String lastname;
+    private List<Role> roles;
     private String profileImageUrl;
+
 }
+
