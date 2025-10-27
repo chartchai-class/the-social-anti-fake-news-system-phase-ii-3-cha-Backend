@@ -25,14 +25,14 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/comments")
+@RequestMapping("/api/v1/news")
 public class CommentController {
     final CommentService commentService;
     final NewsService newsService;
     final UserRepository userRepository;
 
-    // -------- GET comments by newsId with pagination --------
-    @GetMapping("/news/{newsId}")
+
+    @GetMapping("/{newsId}/comments")
     public ResponseEntity<?> getCommentsByNewsId(@PathVariable long newsId,
                                                  @RequestParam(value = "page",defaultValue = "1")Integer page,
                                                  @RequestParam(value = "pageSize",defaultValue = "5")Integer pageSize) {
@@ -40,12 +40,12 @@ public class CommentController {
         return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(commentPage.getContent()));
     }
 
-    @GetMapping()
+    @GetMapping("/comments")
     public ResponseEntity<List<CommentDTO>> getAllComments() {
         return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(commentService.getAllComments()));
     }
 
-    @PostMapping("/news/{newsId}")
+    @PostMapping("/{newsId}/votes")
     public ResponseEntity<CommentDTO> voteAndComment(@PathVariable Long newsId,
                                                      @RequestBody CommentPostDTO dto) {
 
@@ -68,7 +68,7 @@ public class CommentController {
 
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/comments/{id}")
     public ResponseEntity<Void> deleteComment(@PathVariable Long id) {
         commentService.delete(id);
         return ResponseEntity.noContent().build();
