@@ -1,13 +1,10 @@
-package se331.backend.service;
+package se331.backend.security.user;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import se331.backend.security.user.Role;
-import se331.backend.security.user.User;
-import se331.backend.security.user.UserRepository;
 
 import java.util.List;
 import java.util.Optional;

@@ -13,12 +13,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import se331.backend.repository.TokenRepository; // ADDED
+import se331.backend.security.token.TokenRepository; // ADDED
 
 import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import se331.backend.service.JwtService;
 
 
 @Component

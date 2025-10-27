@@ -1,4 +1,4 @@
-package se331.backend.service;
+package se331.backend.security.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;

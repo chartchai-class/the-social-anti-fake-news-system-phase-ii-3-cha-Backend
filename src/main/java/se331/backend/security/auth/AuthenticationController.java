@@ -11,7 +11,6 @@ import jakarta.validation.Valid;
 import java.io.IOException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import se331.backend.service.AuthenticationService;
 
 @RestController
 @RequestMapping("/api/v1/auth")

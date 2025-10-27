@@ -1,7 +1,6 @@
-package se331.backend.repository;
+package se331.backend.security.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import se331.backend.security.user.User;
 
 import java.util.Optional;
 import java.util.List; // Added List import
