@@ -42,8 +42,13 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public Page<News> searchNews(String keyword, Pageable pageable) {
-        return newsRepository.findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporterIgnoreCaseContaining(
-                keyword, keyword, keyword, pageable
+        return newsRepository.findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporter_FirstnameIgnoreCaseContainingOrReporter_LastnameIgnoreCaseContaining(
+                keyword, keyword, keyword, keyword, pageable
         );
+    }
+
+    @Override
+    public void delete(Long id) {
+        newsRepository.deleteById(id);
     }
 }
