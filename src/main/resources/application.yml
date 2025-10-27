@@ -25,6 +25,15 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+supabase:
+  storage:
+    endpoint: https://zehlzgolhfjoxausgckq.storage.supabase.co/storage/v1/s3
+    endpoint_output: https://zehlzgolhfjoxausgckq.storage.supabase.co/storage/v1/object/public
+    bucket: 3cha
+    region: ap-southeast-1
+    accessKey: 2fc4ceb54c6ef02411eba3273454707e
+    secretKey: 254fec21a3ce89a620af36046a06593731f01da904079a71a0727922d1bae704
+
 server:
   port: 8080
 

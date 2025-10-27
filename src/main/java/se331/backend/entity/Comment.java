@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import se331.backend.security.user.User;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Data
@@ -19,7 +20,6 @@ public class Comment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Exclude
     Long id;
-    String imageUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "voter_id")
@@ -40,6 +40,9 @@ public class Comment {
     public enum VoteType {
         FAKE, NOT_FAKE
     }
+
+    @ElementCollection
+    List<String> imageUrl;
 
     @PrePersist
     public void prePersist() {

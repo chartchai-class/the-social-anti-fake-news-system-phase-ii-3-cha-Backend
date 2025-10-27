@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -17,8 +18,8 @@ public class CommentDTO {
     String voterName;
     Comment.VoteType vote;
     String comment;
-    String imageUrl;
     LocalDateTime createdAt;
     Long newsId;
+    List<String> imageUrl;
 }
 
