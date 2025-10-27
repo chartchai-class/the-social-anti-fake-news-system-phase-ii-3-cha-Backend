@@ -43,7 +43,9 @@ public class SecurityConfiguration {
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/news/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/news").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/comments/**").permitAll()
 
+                        .requestMatchers(HttpMethod.POST, "/comments/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/news/*/votes").authenticated()
 
                         .requestMatchers(HttpMethod.POST, "/api/v1/news").hasAnyRole("MEMBER", "ADMIN")
