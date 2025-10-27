@@ -10,7 +10,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import se331.backend.repository.TokenRepository;
+import se331.backend.security.token.TokenRepository;
 import se331.backend.security.auth.AuthenticationRequest;
 import se331.backend.security.auth.AuthenticationResponse;
 import se331.backend.security.auth.RegisterRequest;
@@ -19,7 +19,7 @@ import se331.backend.security.token.Token; // ADDED
 import se331.backend.security.token.TokenType; // ADDED
 import se331.backend.security.user.Role;
 import se331.backend.security.user.User;
-import se331.backend.repository.UserRepository;
+import se331.backend.security.user.UserRepository;
 import se331.backend.util.LabMapper;
 
 import java.io.IOException;
