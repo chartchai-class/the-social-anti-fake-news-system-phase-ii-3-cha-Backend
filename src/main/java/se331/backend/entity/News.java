@@ -45,9 +45,6 @@ public class News {
     List<Comment> comments = new ArrayList<>();
 
     @Builder.Default
-    Boolean isDeleted = false;
-
-    @Builder.Default
     long votesFake = 0;
     @Builder.Default
     long votesNotFake = 0;
