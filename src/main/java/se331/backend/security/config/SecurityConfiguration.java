@@ -48,6 +48,10 @@ public class SecurityConfiguration {
 
                         .requestMatchers(HttpMethod.POST, "/api/v1/news").hasAnyRole("MEMBER", "ADMIN")
 
+
+                        .requestMatchers(HttpMethod.POST, "/uploadImage").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/uploadFile").permitAll()
+
                         .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/news/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/votes/**").hasRole("ADMIN")
