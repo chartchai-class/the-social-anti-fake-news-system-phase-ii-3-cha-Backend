@@ -14,4 +14,5 @@ public interface NewsService {
     
     News createNews(News news, User reporter);
     void recalcVotesAndStatus(Long newsId);
+    void deleteNews(Long id);
 }

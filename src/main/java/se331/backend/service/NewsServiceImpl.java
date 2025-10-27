@@ -37,7 +37,6 @@ public class NewsServiceImpl implements NewsService {
     @Transactional
     public News createNews(News news, User reporter) {
         news.setReporter(reporter);
-        news.setIsDeleted(false); 
         return newsDao.save(news);
     }
 
@@ -79,5 +78,11 @@ public class NewsServiceImpl implements NewsService {
 
         newsDao.save(news);
     }
+
+    @Override
+    public void deleteNews(Long id) {
+        newsDao.delete(id);
+    }
+
 }
 
