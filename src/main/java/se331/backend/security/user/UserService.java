@@ -19,7 +19,6 @@ public class UserService {
     }
 
     public List<User> findUsersByName(String keyword) {
-        // NOTE: This requires adding a custom method to your UserRepository.java
         return userRepository.findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCase(keyword, keyword);
     }
 
@@ -27,9 +26,23 @@ public class UserService {
     public Optional<User> upgradeToMember(Integer userId) {
         return userRepository.findById(userId)
                 .map(user -> {
-                    // Only upgrade if the user does not already have the MEMBER role
+                    // Only add MEMBER if they don't already have it
                     if (!user.getRoles().contains(Role.MEMBER)) {
                         user.getRoles().add(Role.MEMBER);
+                        return userRepository.save(user);
+                    }
+                    return user;
+                });
+    }
+    @Transactional
+    public Optional<User> downgradeToReader(Integer userId) {
+        return userRepository.findById(userId)
+                .map(user -> {
+                    if (user.getRoles().contains(Role.MEMBER) && !user.getRoles().contains(Role.ADMIN)) {
+                        user.getRoles().remove(Role.MEMBER);
+                        if (!user.getRoles().contains(Role.READER)) {
+                            user.getRoles().add(Role.READER);
+                        }
                         return userRepository.save(user);
                     }
                     return user;
@@ -40,4 +53,3 @@ public class UserService {
         return userRepository.findById(id);
     }
 }
-
