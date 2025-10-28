@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import se331.backend.entity.Comment;
@@ -16,6 +15,7 @@ import se331.backend.entity.CommentDTO;
 import se331.backend.entity.CommentPostDTO;
 import se331.backend.entity.News;
 import se331.backend.security.user.User;
+import se331.backend.security.user.Role;
 import se331.backend.security.user.UserRepository;
 import se331.backend.service.CommentService;
 import se331.backend.service.NewsService;
@@ -73,9 +73,26 @@ public class NewsController {
     }
 
     @PostMapping("/news")
-    public ResponseEntity<?> addNews(@RequestBody News news) {
-        News output = newsService.save(news);
-        return ResponseEntity.ok(LabMapper.INSTANCE.getNewsDto(output));
+    @PreAuthorize("hasAnyRole('MEMBER','ADMIN')")
+    public ResponseEntity<?> addNews(@RequestBody News news, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in before creating news.");
+        }
+
+        String email = authentication.getName();
+        User reporter = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user not found."));
+
+        boolean allowed = reporter.getRoles().stream().anyMatch(role -> role == Role.MEMBER || role == Role.ADMIN);
+        if (!allowed) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to add news.");
+        }
+
+        news.setId(null);
+        news.setReporter(reporter);
+
+        News output = newsService.createNews(news, reporter);
+        return ResponseEntity.status(HttpStatus.CREATED).body(LabMapper.INSTANCE.getNewsDto(output));
     }
 
     @DeleteMapping("/news/{id}")
