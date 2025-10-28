@@ -17,5 +17,8 @@ public interface NewsRepository extends JpaRepository<News,Long> {
             String reporterLastname,
             Pageable pageRequest
     );
+    Page<News> findByStatus(News.Status status, Pageable pageable);
+
+    Page<News> findByStatusAndTopicIgnoreCaseContaining(News.Status status, String topic, Pageable pageable);
 }
 
