@@ -96,14 +96,14 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public Page<News> searchNewsWithStatus(String topic, String status, Pageable pageable) {
+    public Page<News> searchNewsWithStatus(String keyword, String status, Pageable pageable) {
         News.Status statusEnum;
         try {
             statusEnum = News.Status.valueOf(status.toUpperCase());
         } catch (IllegalArgumentException e) {
             return Page.empty(pageable);
         }
-        return newsDao.searchNewsWithStatus(topic, statusEnum, pageable);
+        return newsDao.searchNewsWithStatus(keyword, statusEnum, pageable);
     }
 
 }

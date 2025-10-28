@@ -58,8 +58,7 @@ public class NewsDaoDbImpl implements NewsDao{
     }
 
     @Override
-    public Page<News> searchNewsWithStatus(String topic, News.Status status, Pageable pageable) {
-        return newsRepository.findByStatusAndTopicIgnoreCaseContaining(status, topic, pageable);
+    public Page<News> searchNewsWithStatus(String keyword, News.Status status, Pageable pageable) {
+        return newsRepository.findByStatusAndTopicIgnoreCaseContainingOrStatusAndShortDetailIgnoreCaseContainingOrStatusAndReporter_FirstnameIgnoreCaseContainingOrStatusAndReporter_LastnameIgnoreCaseContaining(status, keyword, status, keyword, status, keyword, status, keyword, pageable);
     }
-
 }

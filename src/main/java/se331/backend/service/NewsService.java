@@ -12,7 +12,7 @@ public interface NewsService {
     Page<News> searchNews(String name, Pageable pageable);
     News save(News news);
     Page<News> getNewsByStatus(String status, Pageable pageable);
-    Page<News> searchNewsWithStatus(String topic, String status, Pageable pageable);
+    Page<News> searchNewsWithStatus(String keyword, String status, Pageable pageable);
     
     News createNews(News news, User reporter);
     void recalcVotesAndStatus(Long newsId);
