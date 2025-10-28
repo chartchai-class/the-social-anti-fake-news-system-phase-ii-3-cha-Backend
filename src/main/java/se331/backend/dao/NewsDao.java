@@ -11,5 +11,7 @@ public interface NewsDao {
     News getNews(Long id);
     News save(News news);
     Page<News> searchNews(String keyword, Pageable pageable);
+    Page<News> getNewsByStatus(News.Status status, Pageable pageable);
+    Page<News> searchNewsWithStatus(String topic, News.Status status, Pageable pageable);
     void delete(Long id);
 }
