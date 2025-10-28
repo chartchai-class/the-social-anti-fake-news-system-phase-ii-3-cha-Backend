@@ -91,6 +91,9 @@ public class NewsController {
         news.setId(null);
         news.setReporter(reporter);
 
+        news.setIsDeleted(false);
+
+
         News output = newsService.createNews(news, reporter);
         return ResponseEntity.status(HttpStatus.CREATED).body(LabMapper.INSTANCE.getNewsDto(output));
     }
@@ -98,12 +101,32 @@ public class NewsController {
     @DeleteMapping("/news/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteNews(@PathVariable Long id) {
-        News news = newsService.getNews(id);
-        if (news == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found");
+        try {
+            News deletedNews = newsService.deleteNews(id);
+            return ResponseEntity.ok(LabMapper.INSTANCE.getNewsDto(deletedNews));
+        } catch (ResponseStatusException e) {
+            throw e;
         }
-        newsService.deleteNews(id);
-        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("news/deleted")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getDeletedNewsList(
+            @RequestParam(value = "limit", required = false) Integer perPage,
+            @RequestParam(value = "_page", required = false) Integer page
+            // Add search/filter params here later
+    ) {
+        perPage = perPage == null ? 4 : perPage;
+        page = page == null ? 1 : page;
+
+        Page<News> pageOutput = newsService.getDeletedNewsList(perPage, page);
+
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.set("x-total-count", String.valueOf(pageOutput.getTotalElements()));
+
+        return new ResponseEntity<>(
+                LabMapper.INSTANCE.getNewsDto(pageOutput.getContent()), responseHeaders, HttpStatus.OK
+        );
     }
 
 }

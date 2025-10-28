@@ -14,4 +14,8 @@ public interface NewsDao {
     Page<News> getNewsByStatus(News.Status status, Pageable pageable);
     Page<News> searchNewsWithStatus(String keyword, News.Status status, Pageable pageable);
     void delete(Long id);
+    Page<News> getDeletedNewsList(Integer pageSize, Integer page);
+
+    News getDeletedNews(Long id);
 }
+

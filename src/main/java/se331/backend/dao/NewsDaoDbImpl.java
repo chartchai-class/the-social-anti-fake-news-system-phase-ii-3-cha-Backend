@@ -20,19 +20,19 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public Integer getNewsSize() {
-        return Math.toIntExact(newsRepository.count());
+        return Math.toIntExact(newsRepository.countByIsDeletedFalse());
     }
 
     @Override
     public Page<News> getNewsList(Integer pageSize, Integer page){
         pageSize = (pageSize == null) ? 10 : pageSize;
         page = (page == null) ? 1 : page;
-        return newsRepository.findAll(PageRequest.of(page-1, pageSize));
+        return newsRepository.findAllByIsDeletedFalse(PageRequest.of(page-1, pageSize));
     }
 
     @Override
     public News getNews(Long id) {
-        return newsRepository.findById(id).orElse(null);
+        return newsRepository.findByIdAndIsDeletedFalse(id).orElse(null);
     }
 
     @Override
@@ -42,7 +42,7 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public Page<News> searchNews(String keyword, Pageable pageable) {
-        return newsRepository.findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporter_FirstnameIgnoreCaseContainingOrReporter_LastnameIgnoreCaseContaining(
+        return newsRepository.findByIsDeletedFalseAndTopicIgnoreCaseContainingOrIsDeletedFalseAndShortDetailIgnoreCaseContainingOrIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(
                 keyword, keyword, keyword, keyword, pageable
         );
     }
@@ -54,11 +54,23 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public Page<News> getNewsByStatus(News.Status status, Pageable pageable) {
-        return newsRepository.findByStatus(status, pageable);
+        return newsRepository.findByStatusAndIsDeletedFalse(status, pageable);
     }
 
     @Override
     public Page<News> searchNewsWithStatus(String keyword, News.Status status, Pageable pageable) {
-        return newsRepository.findByStatusAndTopicIgnoreCaseContainingOrStatusAndShortDetailIgnoreCaseContainingOrStatusAndReporter_FirstnameIgnoreCaseContainingOrStatusAndReporter_LastnameIgnoreCaseContaining(status, keyword, status, keyword, status, keyword, status, keyword, pageable);
+        return newsRepository.findByStatusAndIsDeletedFalseAndTopicIgnoreCaseContainingOrStatusAndIsDeletedFalseAndShortDetailIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(status, keyword, status, keyword, status, keyword, status, keyword, pageable);
+    }
+
+    @Override
+    public Page<News> getDeletedNewsList(Integer pageSize, Integer page) {
+        pageSize = (pageSize == null) ? 10 : pageSize;
+        page = (page == null) ? 1 : page;
+        return newsRepository.findAllByIsDeletedTrue(PageRequest.of(page-1, pageSize));
+    }
+    @Override
+    public News getDeletedNews(Long id) {
+        return newsRepository.findByIdAndIsDeletedTrue(id).orElse(null);
     }
 }
+

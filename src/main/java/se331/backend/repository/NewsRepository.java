@@ -7,20 +7,29 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import se331.backend.entity.News;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface NewsRepository extends JpaRepository<News,Long> {
+
     List<News> findAll();
-    Page<News> findByTopicIgnoreCaseContainingOrShortDetailIgnoreCaseContainingOrReporter_FirstnameIgnoreCaseContainingOrReporter_LastnameIgnoreCaseContaining(
+
+    long countByIsDeletedFalse();
+
+    Page<News> findAllByIsDeletedFalse(Pageable pageRequest);
+
+    Optional<News> findByIdAndIsDeletedFalse(Long id);
+
+    Page<News> findByStatusAndIsDeletedFalse(News.Status status, Pageable pageable);
+
+    Page<News> findByIsDeletedFalseAndTopicIgnoreCaseContainingOrIsDeletedFalseAndShortDetailIgnoreCaseContainingOrIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(
             String topic,
             String shortDetail,
             String reporterFirstname,
             String reporterLastname,
             Pageable pageRequest
     );
-    Page<News> findByStatus(News.Status status, Pageable pageable);
 
-    Page<News> findByStatusAndTopicIgnoreCaseContaining(News.Status status, String topic, Pageable pageable);
-    Page<News> findByStatusAndTopicIgnoreCaseContainingOrStatusAndShortDetailIgnoreCaseContainingOrStatusAndReporter_FirstnameIgnoreCaseContainingOrStatusAndReporter_LastnameIgnoreCaseContaining(
+    Page<News> findByStatusAndIsDeletedFalseAndTopicIgnoreCaseContainingOrStatusAndIsDeletedFalseAndShortDetailIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(
             News.Status status,
             String topic,
             News.Status status2,
@@ -31,5 +40,8 @@ public interface NewsRepository extends JpaRepository<News,Long> {
             String reporterLastname,
             Pageable pageable
     );
-}
+    Page<News> findAllByIsDeletedTrue(Pageable pageable);
 
+    Optional<News> findByIdAndIsDeletedTrue(Long id);
+
+}
