@@ -5,6 +5,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import se331.backend.dao.CommentDao;
 import se331.backend.dao.NewsDao;
 import se331.backend.entity.Comment;
@@ -56,19 +58,15 @@ public class NewsServiceImpl implements NewsService {
     public void recalcVotesAndStatus(Long newsId) {
         News news = newsDao.getNews(newsId);
         if (news == null) return;
-
         long fake = 0;
         long notFake = 0;
 
-        // load comments for this news
         java.util.List<Comment> comments = commentDao.findAllByNews(news);
-
         for (Comment c : comments) {
             if (c.getVote() == null) continue;
             if (c.getVote() == Comment.VoteType.FAKE) fake++;
             else if (c.getVote() == Comment.VoteType.NOT_FAKE) notFake++;
         }
-
         news.setVotesFake(fake);
         news.setVotesNotFake(notFake);
 
@@ -78,10 +76,15 @@ public class NewsServiceImpl implements NewsService {
 
         newsDao.save(news);
     }
-
     @Override
-    public void deleteNews(Long id) {
-        newsDao.delete(id);
+    @Transactional
+    public News deleteNews(Long id) {
+        News news = newsDao.getNews(id);
+        if (news == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found or already deleted");
+        }
+        news.setIsDeleted(true);
+        return newsDao.save(news);
     }
 
     @Override
@@ -106,5 +109,8 @@ public class NewsServiceImpl implements NewsService {
         return newsDao.searchNewsWithStatus(keyword, statusEnum, pageable);
     }
 
+    @Override
+    public Page<News> getDeletedNewsList(Integer pageSize, Integer page) {
+        return newsDao.getDeletedNewsList(pageSize, page);
+    }
 }
-
