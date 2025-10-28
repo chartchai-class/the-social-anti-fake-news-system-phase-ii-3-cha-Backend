@@ -3,14 +3,12 @@ package se331.backend.dao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import se331.backend.entity.News;
 import se331.backend.repository.NewsRepository;
-
-import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
@@ -27,7 +25,8 @@ public class NewsDaoDbImpl implements NewsDao{
     public Page<News> getNewsList(Integer pageSize, Integer page){
         pageSize = (pageSize == null) ? 10 : pageSize;
         page = (page == null) ? 1 : page;
-        return newsRepository.findAllByIsDeletedFalse(PageRequest.of(page-1, pageSize));
+        PageRequest pageRequest = PageRequest.of(page - 1, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return newsRepository.findAllByIsDeletedFalse(pageRequest);
     }
 
     @Override
@@ -42,8 +41,13 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public Page<News> searchNews(String keyword, Pageable pageable) {
+        Pageable sortedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
         return newsRepository.findByIsDeletedFalseAndTopicIgnoreCaseContainingOrIsDeletedFalseAndShortDetailIgnoreCaseContainingOrIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(
-                keyword, keyword, keyword, keyword, pageable
+                keyword, keyword, keyword, keyword, sortedPageable
         );
     }
 
@@ -54,23 +58,34 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public Page<News> getNewsByStatus(News.Status status, Pageable pageable) {
-        return newsRepository.findByStatusAndIsDeletedFalse(status, pageable);
+        Pageable sortedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+        return newsRepository.findByStatusAndIsDeletedFalse(status, sortedPageable);
     }
 
     @Override
     public Page<News> searchNewsWithStatus(String keyword, News.Status status, Pageable pageable) {
-        return newsRepository.findByStatusAndIsDeletedFalseAndTopicIgnoreCaseContainingOrStatusAndIsDeletedFalseAndShortDetailIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(status, keyword, status, keyword, status, keyword, status, keyword, pageable);
+        Pageable sortedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+        return newsRepository.findByStatusAndIsDeletedFalseAndTopicIgnoreCaseContainingOrStatusAndIsDeletedFalseAndShortDetailIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(
+                status, keyword, status, keyword, status, keyword, status, keyword, sortedPageable);
     }
 
     @Override
     public Page<News> getDeletedNewsList(Integer pageSize, Integer page) {
         pageSize = (pageSize == null) ? 10 : pageSize;
         page = (page == null) ? 1 : page;
-        return newsRepository.findAllByIsDeletedTrue(PageRequest.of(page-1, pageSize));
+        PageRequest pageRequest = PageRequest.of(page - 1, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return newsRepository.findAllByIsDeletedTrue(pageRequest);
     }
     @Override
     public News getDeletedNews(Long id) {
         return newsRepository.findByIdAndIsDeletedTrue(id).orElse(null);
     }
 }
-
