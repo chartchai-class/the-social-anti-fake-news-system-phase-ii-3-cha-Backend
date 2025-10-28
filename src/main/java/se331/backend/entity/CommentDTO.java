@@ -16,6 +16,7 @@ import java.util.List;
 public class CommentDTO {
     Long id;
     String voterName;
+    String voterProfileImage;
     Comment.VoteType vote;
     String comment;
     LocalDateTime createdAt;

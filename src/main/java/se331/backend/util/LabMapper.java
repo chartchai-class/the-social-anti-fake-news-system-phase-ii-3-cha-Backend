@@ -26,6 +26,7 @@ public interface LabMapper {
     @Mapping(source = "news.id", target = "newsId")
     @Mapping(expression = "java(comment.getVoter().getFirstname() + \" \" + comment.getVoter().getLastname())",
             target = "voterName")
+    @Mapping(source = "voter.profileImageUrl", target = "voterProfileImage")
     CommentDTO getCommentDTO(Comment comment);
     List<CommentDTO> getCommentDTO(List<Comment> comments);
 

@@ -3,6 +3,7 @@ package se331.backend.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,11 +34,22 @@ public class CommentController {
 
 
     @GetMapping("/{newsId}/comments")
-    public ResponseEntity<?> getCommentsByNewsId(@PathVariable long newsId,
-                                                 @RequestParam(value = "page",defaultValue = "1")Integer page,
-                                                 @RequestParam(value = "pageSize",defaultValue = "5")Integer pageSize) {
-        Page<Comment> commentPage = commentService.getComment(newsId, PageRequest.of(page-1, pageSize));
-        return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(commentPage.getContent()));
+    public ResponseEntity<?> getCommentsByNewsId(
+            @PathVariable long newsId,
+            @RequestParam(value = "limit", required = false) Integer perPage,
+            @RequestParam(value = "_page", required = false) Integer page
+    ) {
+        perPage = perPage == null ? 3 : perPage;
+        page = page == null ? 1 : page;
+
+        Page<Comment> commentPage =
+                commentService.getComment(newsId, PageRequest.of(page - 1, perPage));
+
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.set("x-total-count", String.valueOf(commentPage.getTotalElements()));
+
+        return new ResponseEntity<>(LabMapper.INSTANCE.getCommentDTO(commentPage.getContent()), responseHeaders, HttpStatus.OK
+        );
     }
 
     @GetMapping("/comments")
