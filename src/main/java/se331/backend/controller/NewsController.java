@@ -23,13 +23,13 @@ import se331.backend.util.LabMapper;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1")
+@RequestMapping("/api/v1/news") // Back to /api/v1/news
 public class NewsController {
     final NewsService newsService;
     final UserRepository userRepository;
     final CommentService commentService;
 
-    @GetMapping("news")
+    @GetMapping
     public ResponseEntity<?> getNewsList(
             @RequestParam(value = "limit", required = false) Integer perPage,
             @RequestParam(value = "_page", required = false) Integer page,
@@ -62,7 +62,7 @@ public class NewsController {
         );
     }
 
-    @GetMapping("news/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<?> getNewsById(@PathVariable Long id) {
         News output = newsService.getNews(id);
         if (output != null) {
@@ -71,8 +71,7 @@ public class NewsController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"The given id was not found");
         }
     }
-
-    @PostMapping("/news")
+    @PostMapping
     @PreAuthorize("hasAnyRole('MEMBER','ADMIN')")
     public ResponseEntity<?> addNews(@RequestBody News news, Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -90,15 +89,13 @@ public class NewsController {
 
         news.setId(null);
         news.setReporter(reporter);
-
         news.setIsDeleted(false);
-
 
         News output = newsService.createNews(news, reporter);
         return ResponseEntity.status(HttpStatus.CREATED).body(LabMapper.INSTANCE.getNewsDto(output));
     }
 
-    @DeleteMapping("/news/{id}")
+    @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteNews(@PathVariable Long id) {
         try {
@@ -109,12 +106,11 @@ public class NewsController {
         }
     }
 
-    @GetMapping("news/deleted")
+    @GetMapping("/deleted")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getDeletedNewsList(
             @RequestParam(value = "limit", required = false) Integer perPage,
             @RequestParam(value = "_page", required = false) Integer page
-            // Add search/filter params here later
     ) {
         perPage = perPage == null ? 4 : perPage;
         page = page == null ? 1 : page;
@@ -129,5 +125,18 @@ public class NewsController {
         );
     }
 
+    @PutMapping("/{id}/restore")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> restoreNews(@PathVariable Long id) {
+        try {
+            News restoredNews = newsService.restoreNews(id);
+            if (restoredNews == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found or already restored");
+            }
+            return ResponseEntity.ok(LabMapper.INSTANCE.getNewsDto(restoredNews));
+        } catch (ResponseStatusException e) {
+            throw e;
+        }
+    }
 }
 
