@@ -33,25 +33,23 @@ public class NewsController {
     public ResponseEntity<?> getNewsList(
             @RequestParam(value = "limit", required = false) Integer perPage,
             @RequestParam(value = "_page", required = false) Integer page,
-            @RequestParam(value = "topic", required = false) String topic,
-            @RequestParam(value = "shortDetail", required = false) String shortDetail,
+            @RequestParam(value = "topic", required = false) String keyword,
             @RequestParam(value = "status", required = false) String status
     ) {
-
         perPage = perPage == null ? 4 : perPage;
         page = page == null ? 1 : page;
 
         Page<News> pageOutput;
 
-        if (topic != null && status != null && !status.equalsIgnoreCase("ALL")) {
-            pageOutput = newsService.searchNewsWithStatus(topic, status, PageRequest.of(page-1, perPage));
+        if (keyword != null && status != null && !status.equalsIgnoreCase("ALL")) {
+            pageOutput = newsService.searchNewsWithStatus(keyword, status, PageRequest.of(page - 1, perPage));
 
-        } else if (topic != null) {
-            pageOutput = newsService.searchNews(topic, PageRequest.of(page-1, perPage));
+        } else if (keyword != null) {
+            pageOutput = newsService.searchNews(keyword, PageRequest.of(page - 1, perPage));
+
         } else if (status != null && !status.equalsIgnoreCase("ALL")) {
-            pageOutput = newsService.getNewsByStatus(status, PageRequest.of(page-1, perPage));
-        } else if (shortDetail != null) {
-            pageOutput = newsService.searchNews(shortDetail, PageRequest.of(page-1, perPage));
+            pageOutput = newsService.getNewsByStatus(status, PageRequest.of(page - 1, perPage));
+
         } else {
             pageOutput = newsService.getNewList(perPage, page);
         }
