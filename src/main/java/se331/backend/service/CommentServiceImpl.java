@@ -48,10 +48,14 @@ public class CommentServiceImpl implements CommentService {
         News news = comment.getNews();
         if (news == null) throw new RuntimeException("News not set for comment");
 
-        Comment saved = commentDao.save(comment);
-        newsService.recalcVotesAndStatus(news.getId());
+        if (comment.getVote() == Comment.VoteType.FAKE) {
+            news.setVotesFake(news.getVotesFake() + 1);
+        } else if (comment.getVote() == Comment.VoteType.NOT_FAKE) {
+            news.setVotesNotFake(news.getVotesNotFake() + 1);
+        }
 
-        return saved;
+        newsDao.save(news);
+        return commentDao.save(comment);
     }
 
     @Override
@@ -60,11 +64,15 @@ public class CommentServiceImpl implements CommentService {
                 .orElseThrow(() -> new RuntimeException("Comment not found"));
 
         News news = comment.getNews();
-        commentDao.deleteById(comment.getId());
 
-        if (news != null) {
-            newsService.recalcVotesAndStatus(news.getId());
+        if (comment.getVote() == Comment.VoteType.FAKE) {
+            news.setVotesFake(Math.max(0, news.getVotesFake() - 1));
+        } else if (comment.getVote() == Comment.VoteType.NOT_FAKE) {
+            news.setVotesNotFake(Math.max(0, news.getVotesNotFake() - 1));
         }
+
+        newsDao.save(news);
+        commentDao.deleteById(id);
     }
 
 }
