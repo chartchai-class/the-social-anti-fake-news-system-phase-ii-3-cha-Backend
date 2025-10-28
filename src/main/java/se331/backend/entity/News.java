@@ -3,7 +3,7 @@ package se331.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
-import se331.backend.security.user.User; 
+import se331.backend.security.user.User;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public class News {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reporter_id")
-    User reporter; 
+    User reporter;
 
     LocalDateTime createdAt;
 
@@ -49,10 +49,13 @@ public class News {
     @Builder.Default
     long votesNotFake = 0;
 
+    @Builder.Default
+    Boolean isDeleted = false;
+
     public enum Status {
         FAKE, NOT_FAKE, UNDECIDED
     }
-    
+
     @PrePersist
     public void prePersist() {
         if (this.createdAt == null) {
@@ -61,4 +64,3 @@ public class News {
     }
 
 }
-
