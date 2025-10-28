@@ -84,5 +84,27 @@ public class NewsServiceImpl implements NewsService {
         newsDao.delete(id);
     }
 
+    @Override
+    public Page<News> getNewsByStatus(String status, Pageable pageable) {
+        News.Status statusEnum;
+        try {
+            statusEnum = News.Status.valueOf(status.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return Page.empty(pageable);
+        }
+        return newsDao.getNewsByStatus(statusEnum, pageable);
+    }
+
+    @Override
+    public Page<News> searchNewsWithStatus(String topic, String status, Pageable pageable) {
+        News.Status statusEnum;
+        try {
+            statusEnum = News.Status.valueOf(status.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return Page.empty(pageable);
+        }
+        return newsDao.searchNewsWithStatus(topic, statusEnum, pageable);
+    }
+
 }
 

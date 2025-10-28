@@ -51,4 +51,15 @@ public class NewsDaoDbImpl implements NewsDao{
     public void delete(Long id) {
         newsRepository.deleteById(id);
     }
+
+    @Override
+    public Page<News> getNewsByStatus(News.Status status, Pageable pageable) {
+        return newsRepository.findByStatus(status, pageable);
+    }
+
+    @Override
+    public Page<News> searchNewsWithStatus(String topic, News.Status status, Pageable pageable) {
+        return newsRepository.findByStatusAndTopicIgnoreCaseContaining(status, topic, pageable);
+    }
+
 }
