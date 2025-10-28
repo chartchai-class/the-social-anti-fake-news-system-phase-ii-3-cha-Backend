@@ -52,6 +52,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/uploadImage").permitAll()
                         .requestMatchers(HttpMethod.POST, "/uploadFile").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated()
                         .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/news/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/votes/**").hasRole("ADMIN")
