@@ -41,6 +41,9 @@ public class Comment {
         FAKE, NOT_FAKE
     }
 
+    @Builder.Default
+    Boolean isDeleted = false;
+
     @ElementCollection
     List<String> imageUrl;
 
