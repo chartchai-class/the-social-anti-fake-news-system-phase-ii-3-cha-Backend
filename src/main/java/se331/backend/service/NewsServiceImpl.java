@@ -56,7 +56,7 @@ public class NewsServiceImpl implements NewsService {
     @Override
     @Transactional
     public void recalcVotesAndStatus(Long newsId) {
-        News news = newsDao.getNews(newsId);
+        News news = newsDao.findByIdEvenIfDeleted(newsId);
         if (news == null) return;
         long fake = 0;
         long notFake = 0;
@@ -70,17 +70,19 @@ public class NewsServiceImpl implements NewsService {
         news.setVotesFake(fake);
         news.setVotesNotFake(notFake);
 
-        if (fake > notFake) news.setStatus(News.Status.FAKE);
-        else if (notFake > fake) news.setStatus(News.Status.NOT_FAKE);
-        else news.setStatus(News.Status.UNDECIDED);
+        if (!news.getIsDeleted()) {
+            if (fake > notFake) news.setStatus(News.Status.FAKE);
+            else if (notFake > fake) news.setStatus(News.Status.NOT_FAKE);
+            else news.setStatus(News.Status.UNDECIDED);
+        }
 
         newsDao.save(news);
     }
     @Override
     @Transactional
     public News deleteNews(Long id) {
-        News news = newsDao.getNews(id);
-        if (news == null) {
+        News news = newsDao.findByIdEvenIfDeleted(id);
+        if (news == null || news.getIsDeleted()) { // Check if already deleted
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found or already deleted");
         }
         news.setIsDeleted(true);
@@ -113,4 +115,17 @@ public class NewsServiceImpl implements NewsService {
     public Page<News> getDeletedNewsList(Integer pageSize, Integer page) {
         return newsDao.getDeletedNewsList(pageSize, page);
     }
+
+    @Override
+    @Transactional
+    public News restoreNews(Long id) {
+        News news = newsDao.findByIdEvenIfDeleted(id);
+        if (news == null || !news.getIsDeleted()) {
+            return null;
+        }
+        news.setIsDeleted(false);
+         recalcVotesAndStatus(id); // Call this if wanted to status updated immediately
+        return newsDao.save(news);
+    }
 }
+
