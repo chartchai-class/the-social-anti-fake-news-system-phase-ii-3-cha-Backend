@@ -10,15 +10,16 @@ import java.util.Optional;
 
 public interface CommentDao {
         // ------ read ------
-        List<Comment> getAllComments();
-        List<Comment> findAllByNews(News news);
-        Page<Comment> findAllByNews(News news, Pageable pageable);
+        List<Comment> getAllComments(boolean includeDeleted);
+        List<Comment> findAllByNews(News news, boolean includeDeleted);
+        Page<Comment> findAllByNews(News news, Pageable pageable, boolean includeDeleted);
+        List<Comment> findDeleted();
+        Page<Comment> findDeleted(Pageable pageable);
+        Page<Comment> findDeletedByNews(News news, Pageable pageable);
         Optional<Comment> findById(Long id);
-        Optional<Comment> findByIdAndNews(Long id, News news);
 
         // ------ write ------
         Comment save(Comment comment);
-        void deleteById(Long id);
 
 
 }

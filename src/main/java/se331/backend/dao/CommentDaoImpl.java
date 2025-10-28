@@ -19,23 +19,39 @@ public class CommentDaoImpl implements CommentDao {
     final CommentRepository commentRepository;
 
     @Override
-    public List<Comment> getAllComments() {
-        return commentRepository.findAll();
+    public List<Comment> getAllComments(boolean includeDeleted) {
+        return includeDeleted
+                ? commentRepository.findAll()
+                : commentRepository.findAllByIsDeletedFalseOrderByCreatedAtDesc();
     }
 
     @Override
-    public List<Comment> findAllByNews(News news) {
-        return commentRepository.findAllByNewsOrderByCreatedAtDesc(news);
+    public List<Comment> findAllByNews(News news, boolean includeDeleted) {
+        return includeDeleted
+                ? commentRepository.findAllByNewsOrderByCreatedAtDesc(news)
+                : commentRepository.findAllByNewsAndIsDeletedFalseOrderByCreatedAtDesc(news);
     }
 
     @Override
-    public Page<Comment> findAllByNews(News news, Pageable pageable) {
-        return commentRepository.findAllByNewsOrderByCreatedAtDesc(news,pageable);
+    public Page<Comment> findAllByNews(News news, Pageable pageable, boolean includeDeleted) {
+        return includeDeleted
+                ? commentRepository.findAllByNewsOrderByCreatedAtDesc(news, pageable)
+                : commentRepository.findAllByNewsAndIsDeletedFalseOrderByCreatedAtDesc(news, pageable);
     }
 
     @Override
-    public Optional<Comment> findByIdAndNews(Long id, News news) {
-        return commentRepository.findByIdAndNews(id, news);
+    public List<Comment> findDeleted() {
+        return commentRepository.findAllByIsDeletedTrueOrderByCreatedAtDesc();
+    }
+
+    @Override
+    public Page<Comment> findDeleted(Pageable pageable) {
+        return commentRepository.findAllByIsDeletedTrue(pageable);
+    }
+
+    @Override
+    public Page<Comment> findDeletedByNews(News news, Pageable pageable) {
+        return commentRepository.findAllByNewsAndIsDeletedTrueOrderByCreatedAtDesc(news, pageable);
     }
 
     @Override
@@ -47,9 +63,5 @@ public class CommentDaoImpl implements CommentDao {
     public Comment save(Comment comment) {
         return commentRepository.save(comment);
     }
-
-    @Override
-    public void deleteById(Long id) {
-        commentRepository.deleteById(id);
-    }
 }
+
