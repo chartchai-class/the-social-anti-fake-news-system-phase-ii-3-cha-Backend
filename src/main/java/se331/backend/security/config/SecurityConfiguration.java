@@ -41,22 +41,21 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/auth/**").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/news/deleted").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/news/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/news").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/news").hasAnyRole("MEMBER", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/news/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/news/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/comments/**").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/comments/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/news/*/votes").authenticated()
-
-                        .requestMatchers(HttpMethod.POST, "/api/v1/news").hasAnyRole("MEMBER", "ADMIN")
-
 
                         .requestMatchers(HttpMethod.POST, "/uploadImage").permitAll()
                         .requestMatchers(HttpMethod.POST, "/uploadFile").permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated()
                         .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/news/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/votes/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
@@ -70,8 +69,8 @@ public class SecurityConfiguration {
 
                 .logout(logout -> logout
                         .logoutUrl("/api/v1/auth/logout")
-                        .addLogoutHandler(logoutHandler) // Custom handler for token revocation
-                        .logoutSuccessHandler((request, response, authentication) -> SecurityContextHolder.clearContext()) // Clears security context
+                        .addLogoutHandler(logoutHandler)
+                        .logoutSuccessHandler((request, response, authentication) -> SecurityContextHolder.clearContext())
                 );
 
         return http.build();
@@ -91,3 +90,4 @@ public class SecurityConfiguration {
         return source;
     }
 }
+
