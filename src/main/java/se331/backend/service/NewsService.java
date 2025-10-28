@@ -15,6 +15,5 @@ public interface NewsService {
     Page<News> searchNewsWithStatus(String keyword, String status, Pageable pageable);
     
     News createNews(News news, User reporter);
-    void recalcVotesAndStatus(Long newsId);
     void deleteNews(Long id);
 }

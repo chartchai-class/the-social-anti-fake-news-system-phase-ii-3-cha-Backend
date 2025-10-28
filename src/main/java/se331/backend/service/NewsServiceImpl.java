@@ -52,34 +52,6 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    @Transactional
-    public void recalcVotesAndStatus(Long newsId) {
-        News news = newsDao.getNews(newsId);
-        if (news == null) return;
-
-        long fake = 0;
-        long notFake = 0;
-
-        // load comments for this news
-        java.util.List<Comment> comments = commentDao.findAllByNews(news);
-
-        for (Comment c : comments) {
-            if (c.getVote() == null) continue;
-            if (c.getVote() == Comment.VoteType.FAKE) fake++;
-            else if (c.getVote() == Comment.VoteType.NOT_FAKE) notFake++;
-        }
-
-        news.setVotesFake(fake);
-        news.setVotesNotFake(notFake);
-
-        if (fake > notFake) news.setStatus(News.Status.FAKE);
-        else if (notFake > fake) news.setStatus(News.Status.NOT_FAKE);
-        else news.setStatus(News.Status.UNDECIDED);
-
-        newsDao.save(news);
-    }
-
-    @Override
     public void deleteNews(Long id) {
         newsDao.delete(id);
     }
