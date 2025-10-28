@@ -13,9 +13,8 @@ public interface NewsService {
     News save(News news);
     Page<News> getNewsByStatus(String status, Pageable pageable);
     Page<News> searchNewsWithStatus(String keyword, String status, Pageable pageable);
-
+    
     News createNews(News news, User reporter);
     void recalcVotesAndStatus(Long newsId);
-    News deleteNews(Long id);
-    Page<News> getDeletedNewsList(Integer pageSize, Integer page);
+    void deleteNews(Long id);
 }
