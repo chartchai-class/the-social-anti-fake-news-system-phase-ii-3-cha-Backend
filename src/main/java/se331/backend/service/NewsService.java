@@ -17,4 +17,5 @@ public interface NewsService {
     void recalcVotesAndStatus(Long newsId);
     News deleteNews(Long id);
     Page<News> getDeletedNewsList(Integer pageSize, Integer page);
+    News restoreNews(Long id);
 }

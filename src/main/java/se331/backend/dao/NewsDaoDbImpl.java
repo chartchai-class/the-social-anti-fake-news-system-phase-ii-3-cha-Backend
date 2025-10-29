@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 import se331.backend.entity.News;
 import se331.backend.repository.NewsRepository;
 
+import java.util.List;
+import java.util.Optional;
+
 @Repository
 @RequiredArgsConstructor
 @Profile("db")
@@ -53,7 +56,6 @@ public class NewsDaoDbImpl implements NewsDao{
 
     @Override
     public void delete(Long id) {
-        newsRepository.deleteById(id);
     }
 
     @Override
@@ -84,8 +86,14 @@ public class NewsDaoDbImpl implements NewsDao{
         PageRequest pageRequest = PageRequest.of(page - 1, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"));
         return newsRepository.findAllByIsDeletedTrue(pageRequest);
     }
+
     @Override
     public News getDeletedNews(Long id) {
         return newsRepository.findByIdAndIsDeletedTrue(id).orElse(null);
+    }
+    @Override
+    public News findByIdEvenIfDeleted(Long id) {
+        Optional<News> newsOptional = newsRepository.findById(id);
+        return newsOptional.orElse(null);
     }
 }
