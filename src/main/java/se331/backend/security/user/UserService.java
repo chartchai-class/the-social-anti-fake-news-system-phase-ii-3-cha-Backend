@@ -19,14 +19,13 @@ public class UserService {
     }
 
     public List<User> findUsersByName(String keyword) {
-        return userRepository.findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCase(keyword, keyword);
+        return userRepository.findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCaseOrEmailContainingIgnoreCase(keyword, keyword, keyword);
     }
 
     @Transactional
     public Optional<User> upgradeToMember(Integer userId) {
         return userRepository.findById(userId)
                 .map(user -> {
-                    // Only add MEMBER if they don't already have it
                     if (!user.getRoles().contains(Role.MEMBER)) {
                         user.getRoles().add(Role.MEMBER);
                         return userRepository.save(user);
