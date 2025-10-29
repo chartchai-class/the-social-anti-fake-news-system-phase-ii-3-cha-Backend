@@ -11,18 +11,15 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import se331.backend.entity.Comment;
-import se331.backend.entity.CommentDTO;
-import se331.backend.entity.CommentPostDTO;
-import se331.backend.entity.News;
+import se331.backend.entity.*;
 import se331.backend.security.user.User;
 import se331.backend.security.user.UserRepository;
 import se331.backend.service.CommentService;
 import se331.backend.service.NewsService;
 import se331.backend.util.LabMapper;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequiredArgsConstructor
@@ -32,29 +29,36 @@ public class CommentController {
     final NewsService newsService;
     final UserRepository userRepository;
 
-
     @GetMapping("/{newsId}/comments")
     public ResponseEntity<?> getCommentsByNewsId(
             @PathVariable long newsId,
             @RequestParam(value = "limit", required = false) Integer perPage,
             @RequestParam(value = "_page", required = false) Integer page
     ) {
-        perPage = perPage == null ? 3 : perPage;
-        page = page == null ? 1 : page;
+        perPage = (perPage == null) ? 3 : perPage;
+        page = (page == null) ? 1 : page;
 
+        News news = newsService.getNews(newsId);
+        if(news == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found");
+        }
         Page<Comment> commentPage =
-                commentService.getComment(newsId, PageRequest.of(page - 1, perPage));
+                commentService.getCommentsByNews(news, PageRequest.of(page - 1, perPage), false);
 
-        HttpHeaders responseHeaders = new HttpHeaders();
-        responseHeaders.set("x-total-count", String.valueOf(commentPage.getTotalElements()));
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-total-count", String.valueOf(commentPage.getTotalElements()));
 
-        return new ResponseEntity<>(LabMapper.INSTANCE.getCommentDTO(commentPage.getContent()), responseHeaders, HttpStatus.OK
+        return new ResponseEntity<>(
+                LabMapper.INSTANCE.getCommentDTO(commentPage.getContent()),
+                headers,
+                HttpStatus.OK
         );
     }
 
     @GetMapping("/comments")
-    public ResponseEntity<List<CommentDTO>> getAllComments() {
-        return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(commentService.getAllComments()));
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<CommentDTO>> getAllCommentsForAdmin() {
+        return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(commentService.getAllComments(true)));
     }
 
     @PostMapping("/{newsId}/votes")
@@ -74,15 +78,51 @@ public class CommentController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
         comment.setVoter(user);
 
-        Comment saved = commentService.save(comment);
+        Comment saved = commentService.saveComment(comment);
         return ResponseEntity.ok(LabMapper.INSTANCE.getCommentDTO(saved));
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/comments/{id}")
-    public ResponseEntity<Void> deleteComment(@PathVariable Long id) {
-        commentService.delete(id);
+    @PutMapping("/{newsId}/comments/{id}")
+    public ResponseEntity<Void> deleteComment(@PathVariable Long newsId,
+                                              @PathVariable Long id) {
+        News news = newsService.getNews(newsId);
+        if (news == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found");
+        }
+
+        Optional<Comment> commentOpt = commentService.getComment(id);
+        if (commentOpt.isEmpty() || !commentOpt.get().getNews().getId().equals(newsId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found in this news");
+        }
+
+        commentService.deleteComment(id);
         return ResponseEntity.noContent().build();
+    }
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/comments/deleted")
+    public ResponseEntity<?> getDeletedComments(
+            @RequestParam(value = "newsId", required = false) Long newsId,
+            @RequestParam(value = "limit", required = false) Integer perPage,
+            @RequestParam(value = "_page", required = false) Integer page
+    ) {
+        perPage = (perPage == null) ? 10 : perPage;
+        page = (page == null) ? 1 : page;
+
+        Page<Comment> deletedPage;
+        if (newsId != null) {
+            deletedPage = commentService.getDeletedCommentsByNews(newsId, PageRequest.of(page - 1, perPage));
+        } else {
+            deletedPage = commentService.getDeletedComments(PageRequest.of(page - 1, perPage));
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-total-count", String.valueOf(deletedPage.getTotalElements()));
+
+        return new ResponseEntity<>(
+                LabMapper.INSTANCE.getCommentDTO(deletedPage.getContent()),
+                headers,
+                HttpStatus.OK
+        );
     }
 }

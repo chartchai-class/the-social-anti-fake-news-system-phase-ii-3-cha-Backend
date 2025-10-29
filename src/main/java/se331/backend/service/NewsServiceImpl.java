@@ -58,17 +58,9 @@ public class NewsServiceImpl implements NewsService {
     public void recalcVotesAndStatus(Long newsId) {
         News news = newsDao.findByIdEvenIfDeleted(newsId);
         if (news == null) return;
-        long fake = 0;
-        long notFake = 0;
 
-        java.util.List<Comment> comments = commentDao.findAllByNews(news);
-        for (Comment c : comments) {
-            if (c.getVote() == null) continue;
-            if (c.getVote() == Comment.VoteType.FAKE) fake++;
-            else if (c.getVote() == Comment.VoteType.NOT_FAKE) notFake++;
-        }
-        news.setVotesFake(fake);
-        news.setVotesNotFake(notFake);
+        long fake = news.getVotesFake();
+        long notFake = news.getVotesNotFake();
 
         if (!news.getIsDeleted()) {
             if (fake > notFake) news.setStatus(News.Status.FAKE);
@@ -78,6 +70,7 @@ public class NewsServiceImpl implements NewsService {
 
         newsDao.save(news);
     }
+
     @Override
     @Transactional
     public News deleteNews(Long id) {

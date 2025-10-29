@@ -10,7 +10,22 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
+
+    // ---- for user (only not deleted) ----
+    List<Comment> findAllByIsDeletedFalseOrderByCreatedAtDesc();
+    Page<Comment> findAllByIsDeletedFalseOrderByCreatedAtDesc(Pageable pageable);
+
+    List<Comment> findAllByNewsAndIsDeletedFalseOrderByCreatedAtDesc(News news);
+    Page<Comment> findAllByNewsAndIsDeletedFalseOrderByCreatedAtDesc(News news, Pageable pageable);
+
+    // ---- for admin (all comments) ----
     List<Comment> findAllByNewsOrderByCreatedAtDesc(News news);
     Page<Comment> findAllByNewsOrderByCreatedAtDesc(News news, Pageable pageable);
-    Optional<Comment> findByIdAndNews(Long id, News news);
+
+    // ---- get deleted comments ----
+    List<Comment> findAllByIsDeletedTrueOrderByCreatedAtDesc();
+    List<Comment> findAllByNewsAndIsDeletedTrueOrderByCreatedAtDesc(News news);
+
+    Page<Comment> findAllByIsDeletedTrue(Pageable pageable);
+    Page<Comment> findAllByNewsAndIsDeletedTrueOrderByCreatedAtDesc(News news, Pageable pageable);
 }
