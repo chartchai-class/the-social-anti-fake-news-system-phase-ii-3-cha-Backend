@@ -49,9 +49,7 @@ public class NewsDaoDbImpl implements NewsDao{
                 pageable.getPageSize(),
                 Sort.by(Sort.Direction.DESC, "createdAt")
         );
-        return newsRepository.findByIsDeletedFalseAndTopicIgnoreCaseContainingOrIsDeletedFalseAndShortDetailIgnoreCaseContainingOrIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(
-                keyword, keyword, keyword, keyword, sortedPageable
-        );
+        return newsRepository.searchNews(keyword, sortedPageable);
     }
 
     @Override
@@ -75,8 +73,7 @@ public class NewsDaoDbImpl implements NewsDao{
                 pageable.getPageSize(),
                 Sort.by(Sort.Direction.DESC, "createdAt")
         );
-        return newsRepository.findByStatusAndIsDeletedFalseAndTopicIgnoreCaseContainingOrStatusAndIsDeletedFalseAndShortDetailIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_FirstnameIgnoreCaseContainingOrStatusAndIsDeletedFalseAndReporter_LastnameIgnoreCaseContaining(
-                status, keyword, status, keyword, status, keyword, status, keyword, sortedPageable);
+        return newsRepository.searchNewsByStatus(keyword, status, sortedPageable);
     }
 
     @Override
