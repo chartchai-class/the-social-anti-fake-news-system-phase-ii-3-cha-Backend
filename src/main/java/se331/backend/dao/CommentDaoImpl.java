@@ -14,7 +14,6 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-@Profile("db")
 public class CommentDaoImpl implements CommentDao {
     final CommentRepository commentRepository;
 
