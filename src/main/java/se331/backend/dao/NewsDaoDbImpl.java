@@ -15,7 +15,6 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-@Profile("db")
 public class NewsDaoDbImpl implements NewsDao{
     final NewsRepository newsRepository;
 
