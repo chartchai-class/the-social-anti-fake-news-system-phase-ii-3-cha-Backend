@@ -30,6 +30,7 @@ public interface NewsRepository extends JpaRepository<News,Long> {
             LOWER(COALESCE(n.shortDetail, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
             LOWER(COALESCE(reporter.firstname, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
             LOWER(COALESCE(reporter.lastname, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+            LOWER(CONCAT(COALESCE(reporter.firstname, ''), ' ', COALESCE(reporter.lastname, ''))) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
             LOWER(COALESCE(CAST(n.status AS string), '')) LIKE LOWER(CONCAT('%', :keyword, '%'))
         )
     """)
@@ -45,6 +46,7 @@ public interface NewsRepository extends JpaRepository<News,Long> {
             LOWER(COALESCE(n.shortDetail, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
             LOWER(COALESCE(reporter.firstname, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
             LOWER(COALESCE(reporter.lastname, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+            LOWER(CONCAT(COALESCE(reporter.firstname, ''), ' ', COALESCE(reporter.lastname, ''))) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
             LOWER(COALESCE(CAST(n.status AS string), '')) LIKE LOWER(CONCAT('%', :keyword, '%'))
           )
     """)
