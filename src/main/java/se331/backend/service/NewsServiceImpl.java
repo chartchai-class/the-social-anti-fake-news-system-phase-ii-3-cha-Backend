@@ -50,6 +50,19 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public Page<News> searchNews(String topic, Pageable pageable) {
+        if (topic == null || topic.isBlank()) {
+            return newsDao.getNewsList(pageable.getPageSize(), pageable.getPageNumber() + 1);
+        }
+
+        String normalized = topic.trim().toLowerCase();
+
+        if (normalized.contains("fake") && !normalized.contains("not")) {
+            topic = "FAKE";
+        } else if (normalized.contains("not fake") || normalized.contains("notfake") ||
+                normalized.contains("not_fake")) {
+            topic = "NOT_FAKE";
+        }
+
         return newsDao.searchNews(topic, pageable);
     }
 
@@ -95,14 +108,27 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public Page<News> searchNewsWithStatus(String keyword, String status, Pageable pageable) {
+        if (keyword == null) keyword = "";
+
+        String normalized = keyword.trim().toLowerCase();
+
+        if (normalized.contains("fake") && !normalized.contains("not")) {
+            keyword = "FAKE";
+        } else if (normalized.contains("not fake") || normalized.contains("notfake") ||
+                normalized.contains("not_fake")) {
+            keyword = "NOT_FAKE";
+        }
+
         News.Status statusEnum;
         try {
             statusEnum = News.Status.valueOf(status.toUpperCase());
         } catch (IllegalArgumentException e) {
             return Page.empty(pageable);
         }
+
         return newsDao.searchNewsWithStatus(keyword, statusEnum, pageable);
     }
+
 
     @Override
     public Page<News> getDeletedNewsList(Integer pageSize, Integer page) {
