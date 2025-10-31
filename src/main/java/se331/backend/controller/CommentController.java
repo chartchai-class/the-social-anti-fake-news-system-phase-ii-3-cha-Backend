@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import se331.backend.entity.*;
+import se331.backend.repository.CommentRepository;
 import se331.backend.security.user.User;
 import se331.backend.security.user.UserRepository;
 import se331.backend.service.CommentService;
@@ -28,6 +29,7 @@ public class CommentController {
     final CommentService commentService;
     final NewsService newsService;
     final UserRepository userRepository;
+    final CommentRepository commentRepository;
 
     @GetMapping("/{newsId}/comments")
     public ResponseEntity<?> getCommentsByNewsId(
@@ -62,7 +64,7 @@ public class CommentController {
     }
 
     @PostMapping("/{newsId}/votes")
-    public ResponseEntity<CommentDTO> voteAndComment(@PathVariable Long newsId,
+    public ResponseEntity<?> voteAndComment(@PathVariable Long newsId,
                                                      @RequestBody CommentPostDTO dto) {
 
         News news = newsService.getNews(newsId);
@@ -70,12 +72,15 @@ public class CommentController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "News not found");
         }
 
-        Comment comment = LabMapper.INSTANCE.toCommentEntity(dto);
-        comment.setNews(news);
-
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         User user = userRepository.findByEmail(auth.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
+
+        if (commentRepository.existsByVoterAndNews(user, news)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("You already voted for this news.");
+        }
+        Comment comment = LabMapper.INSTANCE.toCommentEntity(dto);
+        comment.setNews(news);
         comment.setVoter(user);
 
         Comment saved = commentService.saveComment(comment);

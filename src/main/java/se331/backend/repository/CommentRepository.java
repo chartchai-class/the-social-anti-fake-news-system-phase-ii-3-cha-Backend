@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import se331.backend.entity.Comment;
 import se331.backend.entity.News;
+import se331.backend.security.user.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +18,8 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     List<Comment> findAllByNewsAndIsDeletedFalseOrderByCreatedAtDesc(News news);
     Page<Comment> findAllByNewsAndIsDeletedFalseOrderByCreatedAtDesc(News news, Pageable pageable);
+
+    boolean existsByVoterAndNews(User voter, News news);
 
     // ---- for admin (all comments) ----
     List<Comment> findAllByNewsOrderByCreatedAtDesc(News news);
